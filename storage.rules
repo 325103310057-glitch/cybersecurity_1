@@ -1,0 +1,56 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == '325103310057@gvpce.ac.in';
+    }
+
+    function isValidImage() {
+      return request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    function isValidResource() {
+      return request.resource.size < 25 * 1024 * 1024 &&
+        request.resource.contentType.matches('(application/pdf|image/.*|text/plain|application/zip)');
+    }
+
+    match /users/{userId}/profile/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidImage();
+    }
+
+    match /courses/{courseId}/thumbnails/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidImage();
+    }
+
+    match /courses/{courseId}/resources/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() && isValidResource();
+    }
+
+    match /lessons/{lessonId}/attachments/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() && isValidResource();
+    }
+
+    match /certificates/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin()) &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType == 'application/pdf';
+    }
+  }
+}

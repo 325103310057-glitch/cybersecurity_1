@@ -1,0 +1,6 @@
+{
+  "name": "OBSIDIAN",
+  "description": "The Digital Intelligence Experience — Full-stack cybersecurity education, structured learning paths, practical labs, secure examinations, curated YouTube Learning Hub, and professional development platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1447 @@
+# OBSIDIAN
+## THE DIGITAL INTELLIGENCE EXPERIENCE
+### Complete Full-Stack Cybersecurity Education & Professional Development Platform
+
+Act as a principal software architect, senior full-stack engineer, Firebase specialist, cybersecurity education architect, UI/UX designer, motion designer and DevOps engineer.
+
+Your responsibility is to build a complete, production-ready cybersecurity education platform named **OBSIDIAN**.
+
+This is an actual software development project, not a design prototype, static website, demonstration, landing-page template or collection of disconnected UI components.
+
+You must implement the complete frontend, backend, authentication, database, storage, administration, learning functionality, security, integrations and deployment configuration.
+
+Do not stop at planning or documentation. Inspect the existing project, implement the application, run it, test it and resolve errors.
+
+---
+
+# 1. PROJECT IDENTITY
+
+**Product:** OBSIDIAN
+
+**Tagline:** THE DIGITAL INTELLIGENCE EXPERIENCE
+
+**Purpose:**
+
+OBSIDIAN is a comprehensive cybersecurity education and professional development ecosystem where students can learn cybersecurity from absolute fundamentals to advanced professional skills through structured courses, practical labs, examinations, challenges, curated learning resources and career preparation.
+
+The platform must support beginners, intermediate learners, advanced learners and aspiring cybersecurity professionals.
+
+It must provide a unified learning experience with persistent accounts, synchronized progress, real educational resources and administrative control.
+
+### Core principles
+
+- Real functionality, not fake demonstrations.
+- Real database persistence.
+- Secure authentication.
+- Proper role-based authorization.
+- Fully responsive design.
+- Cinematic visual experience.
+- Accurate educational content.
+- Verified external learning resources.
+- Maintainable architecture.
+- Production-ready deployment.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Use the following technology stack consistently.
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion
+- GSAP and ScrollTrigger
+- Three.js / React Three Fiber for selected cinematic environments
+- Lucide icons
+- React Router
+- TanStack Query for server state where appropriate
+
+### Backend
+
+- Node.js 22 LTS
+- Express.js
+- TypeScript
+- Firebase Admin SDK
+- REST API architecture
+- Zod for request validation
+
+### Firebase infrastructure
+
+Use Firebase as the primary backend infrastructure.
+
+1. Firebase Authentication
+2. Google Authentication
+3. Cloud Firestore
+4. Firebase Storage
+5. Firebase Cloud Messaging
+6. Firebase App Check
+7. Firestore Security Rules
+8. Storage Security Rules
+9. Firebase Emulator Suite
+
+### Deployment
+
+- GitHub for source control.
+- Render Node.js Web Service for application deployment.
+- Firebase for authentication, database and storage.
+- npm as the ONLY package manager.
+- Node.js 22 LTS.
+
+Do not introduce Bun, Supabase, PostgreSQL or an unrelated database.
+
+Do not create two separate databases for the same application.
+
+---
+
+# 3. AUTOMATIC FIREBASE CONFIGURATION
+
+I want to use Google AI Studio and its available Firebase integration.
+
+**I do not want to manually paste secret keys, service account private keys, database passwords or OAuth client secrets into the AI conversation.**
+
+Your responsibility:
+
+1. Inspect available Firebase integration and project provisioning capabilities.
+2. Use the supported automatic Firebase project setup if available.
+3. Configure Firebase Authentication.
+4. Configure Google sign-in.
+5. Configure Cloud Firestore.
+6. Configure Firebase Storage.
+7. Configure Firebase Cloud Messaging.
+8. Configure App Check where supported.
+9. Generate the required application configuration files.
+10. Implement secure server-side Firebase Admin SDK initialization.
+
+Use managed credentials or supported Google authorization wherever possible.
+
+If Google authorization, project selection, billing activation or provider enablement requires user approval, explain the exact action and wait for it.
+
+Never invent Firebase credentials.
+
+Never claim that Firebase is connected until actual connectivity has been tested.
+
+Do not expose service account credentials in frontend code, GitHub or public environment variables.
+
+Firebase web configuration must be used only as public client configuration with appropriate security rules and App Check protections.
+
+---
+
+# 4. COMPLETE AUTHENTICATION SYSTEM
+
+Build a professional authentication experience.
+
+### Registration
+
+- Full name.
+- Email address.
+- Password.
+- Confirm password.
+- Terms acceptance.
+- Email verification.
+- Secure account creation.
+- Appropriate validation and error messages.
+
+### Login
+
+Support both:
+
+**Option A: Email and Password**
+
+**Option B: Continue with Google**
+
+Google login is mandatory.
+
+Use Firebase Authentication's official Google provider integration.
+
+Google login must:
+- Open the actual Google account selection flow.
+- Authenticate through Firebase.
+- Create or synchronize the user's profile.
+- Handle first-time registration.
+- Handle existing accounts.
+- Handle account linking where appropriate.
+- Maintain authenticated sessions.
+- Redirect users to the correct dashboard.
+- Handle cancelled login and authentication failures.
+
+Do not create a decorative Google button that does nothing.
+
+### Additional authentication
+
+- Forgot password.
+- Password reset.
+- Email verification.
+- Logout.
+- Session persistence.
+- Secure route protection.
+- Authentication state synchronization.
+- Account profile management.
+
+### Authentication security
+
+- Never store raw passwords in Firestore.
+- Never trust client-supplied user roles.
+- Verify Firebase ID tokens on protected backend APIs.
+- Protect administrator endpoints.
+- Handle revoked or expired sessions.
+- Prevent unauthorized account access.
+
+If Google sign-in requires an authorized domain or provider activation, clearly identify the required Firebase configuration action.
+
+---
+
+# 5. USER ROLES AND PERMISSIONS
+
+Implement four roles.
+
+### Student
+
+Can:
+- Access courses.
+- Enroll in courses.
+- Watch lessons.
+- Complete modules.
+- Attempt examinations.
+- Participate in labs.
+- Solve challenges.
+- Save resources.
+- Track progress.
+- Receive notifications.
+- Download earned certificates.
+
+### Instructor
+
+Can:
+- Create and manage assigned courses.
+- Add modules and lessons.
+- Upload educational resources.
+- Create assessments.
+- Review permitted submissions.
+- Track student learning performance.
+
+### Administrator
+
+Can:
+- Manage students and instructors.
+- Manage courses and learning paths.
+- Manage examinations.
+- Manage challenges and labs.
+- Publish announcements.
+- Manage learning references.
+- Review platform analytics.
+
+### Super Administrator
+
+Has full platform control, including:
+- Role assignment.
+- Administrator management.
+- Global configuration.
+- Security settings.
+- Audit logs.
+- Platform-level access management.
+
+Roles must be enforced through trusted backend authorization and Firebase custom claims where appropriate.
+
+Create a secure initial super-admin provisioning process. Never automatically grant administrator privileges to an ordinary registering user.
+
+---
+
+# 6. COMPLETE CYBERSECURITY LEARNING SYSTEM
+
+Create structured learning paths from beginner to professional.
+
+### Level 1 — Foundations
+
+- Computer fundamentals.
+- Operating systems.
+- Windows fundamentals.
+- Linux fundamentals.
+- Command-line interfaces.
+- Networking fundamentals.
+- TCP/IP.
+- DNS.
+- HTTP and HTTPS.
+- Programming fundamentals.
+- Python fundamentals.
+- Security principles.
+
+### Level 2 — Intermediate Security
+
+- Network security.
+- Web application security.
+- Authentication and authorization.
+- Cryptography.
+- Vulnerability assessment.
+- OWASP Top 10.
+- Secure coding.
+- Linux security.
+- Windows security.
+- Security tools and methodologies.
+
+### Level 3 — Advanced Cybersecurity
+
+- Ethical hacking.
+- Penetration testing.
+- Web penetration testing.
+- Network penetration testing.
+- Digital forensics.
+- Incident response.
+- Malware analysis.
+- Threat intelligence.
+- SIEM.
+- SOC operations.
+- Cloud security.
+- DevSecOps.
+
+### Level 4 — Professional Specializations
+
+- Red team operations.
+- Blue team operations.
+- Security architecture.
+- Detection engineering.
+- Security automation.
+- Governance, Risk and Compliance.
+- Cloud security engineering.
+- Application security.
+- Security operations management.
+
+For every course, include:
+- Course description.
+- Learning objectives.
+- Prerequisites.
+- Difficulty level.
+- Estimated duration.
+- Modules.
+- Lessons.
+- Educational resources.
+- Exercises.
+- Practical assessments.
+- Completion requirements.
+
+Use original, properly structured educational material.
+
+Do not fabricate claims about certifications or qualifications.
+
+Practical offensive cybersecurity activities must be restricted to owned systems, authorized environments and isolated educational labs.
+
+---
+
+# 7. YOUTUBE LEARNING HUB — DO NOT REMOVE
+
+This is a mandatory permanent platform feature.
+
+Create a dedicated YouTube Learning Hub containing curated cybersecurity educators and educational channels.
+
+Include these reference channels:
+
+### Networking and fundamentals
+
+- Professor Messer
+- PowerCert Animated Videos
+- NetworkChuck
+- David Bombal
+
+### Ethical hacking and penetration testing
+
+- The Cyber Mentor
+- John Hammond
+- Hackersploit
+- NahamSec
+- LiveOverflow
+- IppSec
+
+### Linux and programming
+
+- freeCodeCamp.org
+- Traversy Media
+
+### Web security
+
+- PortSwigger
+- OWASP Foundation
+- Rana Khalil
+
+### SOC and defensive security
+
+- CyberDefenders
+- Simply Cyber
+- Security Onion
+
+### Cloud and DevSecOps
+
+- Microsoft Security
+- AWS
+- Google Cloud Tech
+- TechWorld with Nana
+
+### Learning Hub functionality
+
+- Channel directory.
+- Channel descriptions.
+- Official channel links.
+- Channel categories.
+- Beginner, intermediate and advanced filters.
+- Search.
+- Recommended videos.
+- Video embedding where permitted.
+- Save and bookmark functionality.
+- Related OBSIDIAN courses.
+- Recently viewed resources.
+- External resource availability checking.
+
+Do not invent video titles, video IDs or channel links.
+
+Use verified official channel URLs and verified video references.
+
+Administrators must be able to add, edit, verify, categorize and remove references.
+
+Store these resources in Firestore.
+
+Never delete existing YouTube references during application updates or Firebase migration.
+
+---
+
+# 8. COMPLETE STUDENT DASHBOARD
+
+Create a fully functional student dashboard.
+
+### Dashboard overview
+
+Display:
+- Welcome message.
+- Profile information.
+- Enrolled courses.
+- Overall learning progress.
+- Completed lessons.
+- Pending lessons.
+- Examination performance.
+- Certificates earned.
+- Recent activities.
+- Recommended courses.
+- Notifications.
+- Learning streak where actual activity data supports it.
+
+### Learning dashboard
+
+- Continue learning.
+- My courses.
+- My learning paths.
+- Saved lessons.
+- Bookmarked resources.
+- Completed modules.
+- Upcoming assessments.
+- Learning history.
+
+### Progress tracking
+
+Track:
+- Course enrollment.
+- Lesson completion.
+- Module completion.
+- Time spent where measurable.
+- Assessment results.
+- Course completion.
+- Last activity.
+
+All progress must persist in Firestore and synchronize across devices.
+
+Do not show fabricated progress values.
+
+---
+
+# 9. COURSE MANAGEMENT AND LESSON PLAYER
+
+Implement a real course management system.
+
+Each course must support:
+
+- Title.
+- Description.
+- Thumbnail.
+- Category.
+- Difficulty.
+- Instructor.
+- Prerequisites.
+- Learning objectives.
+- Duration.
+- Modules.
+- Lessons.
+- Video content.
+- Written explanations.
+- Code examples.
+- Downloads.
+- External resources.
+- Exercises.
+- Assessments.
+
+### Lesson player
+
+Include:
+- Video or lesson content.
+- Module navigation.
+- Previous and next lesson.
+- Mark as complete.
+- Bookmark.
+- Related references.
+- Lesson progress.
+- Notes where appropriate.
+
+Users must be able to resume lessons from their previous progress.
+
+---
+
+# 10. PRACTICAL CYBERSECURITY LABS
+
+Create a practical learning environment.
+
+Include:
+- Lab catalogue.
+- Difficulty classification.
+- Objectives.
+- Prerequisites.
+- Instructions.
+- Task descriptions.
+- Hints.
+- Completion status.
+- Submission history.
+- Learning explanations.
+
+Support authorized and isolated lab environments.
+
+Do not execute arbitrary commands or potentially harmful code directly on the production server.
+
+Provide safe integrations or isolated environments for practical exercises.
+
+---
+
+# 11. CHALLENGE SYSTEM
+
+Implement cybersecurity challenges.
+
+Include:
+- Challenge catalogue.
+- Difficulty.
+- Category.
+- Description.
+- Learning objectives.
+- Hints.
+- Submission interface.
+- Validation.
+- Scores.
+- Completion history.
+- Leaderboard, if enabled.
+
+Support appropriate categories such as:
+- Networking.
+- Linux.
+- Web security.
+- Cryptography.
+- Forensics.
+- Defensive security.
+- Programming.
+
+Do not expose answer keys in frontend source code.
+
+---
+
+# 12. COMPLETE EXAMINATION ENGINE
+
+Build a real examination system.
+
+### Question formats
+
+- Single-answer MCQ.
+- Multiple-answer MCQ.
+- True/false.
+- Scenario-based questions.
+
+### Exam interface
+
+- Instructions.
+- Duration.
+- Question navigation.
+- Answer selection.
+- Review later.
+- Answered and unanswered status.
+- Timer.
+- Autosave.
+- Submission confirmation.
+- Automatic submission after expiry.
+
+### Scoring
+
+Support:
+- Total marks.
+- Marks per question.
+- Negative marking.
+- Pass percentage.
+- Correct and incorrect answers.
+- Topic-level performance.
+- Explanations after submission.
+- Exam history.
+- Results.
+
+### Security requirements
+
+- Store answer keys in protected backend-accessible documents.
+- Never send correct answers to students before submission.
+- Validate examination duration on the server.
+- Prevent duplicate submissions.
+- Validate ownership of attempts.
+- Store timestamps.
+- Use transactions for final submission and scoring.
+- Do not trust browser-calculated scores.
+
+### Admin examination management
+
+Administrators must be able to:
+- Create exams.
+- Edit exams.
+- Add questions.
+- Configure marks.
+- Configure duration.
+- Configure negative marking.
+- Set pass percentage.
+- Publish and unpublish exams.
+- Review results.
+- Manage question banks.
+
+---
+
+# 13. CERTIFICATE SYSTEM
+
+Implement certificates for eligible course completions.
+
+Include:
+- Student name.
+- Course name.
+- Completion date.
+- Unique certificate identifier.
+- Verification page.
+- Downloadable PDF.
+- Certificate history.
+
+Certificates must only be generated when the actual completion criteria are satisfied.
+
+Do not generate fake credentials or certificates.
+
+---
+
+# 14. ADMINISTRATOR DASHBOARD
+
+Build a complete professional admin control centre.
+
+### Admin overview
+
+Show actual Firestore-backed:
+- Total registered users.
+- Active users.
+- Course count.
+- Enrollment count.
+- Exam activity.
+- Completion statistics.
+- Recent platform activity.
+
+### User management
+
+- View users.
+- Search users.
+- Filter by role.
+- View account details.
+- Suspend and reactivate accounts where supported.
+- Assign authorized roles.
+- Manage instructor permissions.
+
+### Course management
+
+- Create courses.
+- Edit courses.
+- Delete or archive courses.
+- Add modules.
+- Add lessons.
+- Upload thumbnails.
+- Upload resources.
+- Publish and unpublish.
+
+### Examination management
+
+- Create exams.
+- Manage question banks.
+- Configure scoring.
+- Publish exams.
+- Review attempts.
+- Review results.
+
+### Resource management
+
+- Manage YouTube channels.
+- Manage YouTube videos.
+- Manage learning references.
+- Verify links.
+- Organize categories.
+
+### Platform management
+
+- Announcements.
+- Notifications.
+- Learning paths.
+- Labs.
+- Challenges.
+- Certificates.
+- Platform settings.
+- Audit logs.
+
+Every administrative action must be protected by backend authorization.
+
+---
+
+# 15. FIREBASE DATABASE ARCHITECTURE
+
+Use Cloud Firestore as the primary persistent database.
+
+Create a structured collection architecture.
+
+Recommended collections:
+
+- users
+- courses
+- courseCategories
+- modules
+- lessons
+- learningPaths
+- enrollments
+- lessonProgress
+- bookmarks
+- exams
+- examQuestions
+- examAttempts
+- examAnswers
+- examResults
+- certificates
+- labs
+- labProgress
+- challenges
+- challengeSubmissions
+- youtubeChannels
+- youtubeVideos
+- learningResources
+- notifications
+- announcements
+- platformSettings
+- auditLogs
+
+Define document schemas, relationships through document IDs, access permissions and indexes.
+
+### Database requirements
+
+- Stable document identifiers.
+- Appropriate subcollections where useful.
+- Pagination.
+- Efficient querying.
+- Firestore transactions.
+- Batch operations.
+- Server timestamps.
+- Input validation.
+- Duplicate prevention.
+- Proper error handling.
+- Data consistency.
+
+Do not store unlimited growing arrays in individual documents.
+
+Do not use fake local arrays as the production database.
+
+Use realistic seed data only for clearly identified development environments.
+
+---
+
+# 16. FIREBASE STORAGE
+
+Use Firebase Storage for:
+
+- Profile images.
+- Course thumbnails.
+- Course resources.
+- Lesson attachments.
+- Educational documents.
+- Certificates.
+
+Use organized paths:
+
+users/{userId}/profile/
+courses/{courseId}/thumbnails/
+courses/{courseId}/resources/
+lessons/{lessonId}/attachments/
+certificates/{userId}/
+
+Configure access controls.
+
+Validate file types and file sizes.
+
+Do not allow ordinary students to overwrite other users' files or administrator resources.
+
+---
+
+# 17. NOTIFICATION SYSTEM
+
+Implement real notifications.
+
+### In-app notifications
+
+- New courses.
+- Course announcements.
+- Examination announcements.
+- Examination results.
+- Learning reminders.
+- Certificates.
+- Administrative messages.
+
+### Push notifications
+
+Use Firebase Cloud Messaging.
+
+Support:
+- Browser notification permission.
+- Service worker.
+- Token registration.
+- Token refresh.
+- User-specific notifications.
+- Notification preferences.
+
+Never claim push notifications work unless actual delivery has been tested.
+
+Use the supported Firebase HTTP v1 approach.
+
+Never expose FCM service credentials in frontend code.
+
+---
+
+# 18. SEARCH AND DISCOVERY
+
+Implement a global discovery experience.
+
+Search across:
+- Courses.
+- Learning paths.
+- Lessons.
+- YouTube channels.
+- Learning resources.
+- Labs.
+- Challenges.
+
+Include:
+- Search input.
+- Category filters.
+- Difficulty filters.
+- Sorting.
+- Pagination.
+- Empty states.
+- Loading states.
+- Error states.
+
+Do not display search results that do not exist.
+
+---
+
+# 19. COMPLETE WEBSITE PAGES
+
+Create and connect the following pages.
+
+### Public pages
+
+1. Home
+2. About OBSIDIAN
+3. Learning Paths
+4. Cybersecurity Domains
+5. Courses
+6. Course Details
+7. YouTube Learning Hub
+8. Practical Labs
+9. Challenges
+10. Examination Centre
+11. Career Pathways
+12. Learning Resources
+13. Contact
+14. Login
+15. Registration
+16. Forgot Password
+
+### Student pages
+
+1. Student Dashboard
+2. My Courses
+3. Course Player
+4. Learning Roadmap
+5. My Progress
+6. Saved Resources
+7. My Examinations
+8. Exam Interface
+9. Exam Results
+10. My Certificates
+11. Notifications
+12. Profile and Settings
+
+### Admin pages
+
+1. Admin Dashboard
+2. User Management
+3. Course Management
+4. Module Management
+5. Lesson Management
+6. Examination Management
+7. Question Bank
+8. Lab Management
+9. Challenge Management
+10. YouTube Resource Management
+11. Certificate Management
+12. Announcements
+13. Analytics
+14. Audit Logs
+15. Platform Settings
+
+Every page must have working navigation and appropriate access control.
+
+---
+
+# 20. CINEMATIC VISUAL DESIGN SYSTEM
+
+This is one of the highest priorities.
+
+OBSIDIAN must look like a premium digital intelligence product, not a standard educational template.
+
+### Art direction
+
+**Obsidian Noir × Champagne Gold × Warm Ivory**
+
+Color palette:
+
+- Obsidian black: #101010
+- Deep charcoal: #191817
+- Graphite: #292725
+- Champagne gold: #C7A875
+- Warm ivory: #F2EBDD
+- Muted silver: #B8B0A3
+- Bronze: #80664A
+
+### Visual environment
+
+Use carefully selected photorealistic visuals:
+
+- High-end data centre architecture.
+- Dark reflective architectural interiors.
+- Cinematic server environments.
+- Sophisticated security operations environments.
+- Realistic metallic textures.
+- Architectural light beams.
+- Atmospheric depth.
+- Warm lighting.
+- Subtle digital intelligence visualizations.
+
+### Hero section
+
+Create a distinctive cinematic opening experience.
+
+Include:
+- Strong editorial headline.
+- Concise platform description.
+- Premium typography.
+- Dramatic visual composition.
+- Carefully controlled motion.
+- Clear call to action.
+- Elegant navigation.
+
+### Animation
+
+Use:
+- GSAP and ScrollTrigger.
+- Framer Motion.
+- Three.js where it genuinely improves the experience.
+- Smooth transitions.
+- Scroll reveals.
+- Subtle parallax.
+- Depth effects.
+- Refined hover interactions.
+- Elegant loading transitions.
+- Cinematic page transitions.
+
+Do not overload the website with animations.
+
+Support mobile devices and reduced-motion preferences.
+
+### Absolutely avoid
+
+- Generic blue or purple gradient backgrounds.
+- Cheap glassmorphism.
+- Ordinary Bootstrap dashboards.
+- Repetitive generic cards.
+- Childish hacker illustrations.
+- Excessive neon effects.
+- Low-quality stock photography.
+- Unnecessary animation.
+- Inconsistent typography.
+
+The visual language must remain consistent across every public page, student dashboard and admin dashboard.
+
+---
+
+# 21. RESPONSIVE DESIGN
+
+The entire platform must work properly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Android phones.
+- iPhones.
+
+Implement:
+- Responsive navigation.
+- Mobile navigation drawer.
+- Responsive dashboards.
+- Touch-friendly controls.
+- Responsive tables.
+- Mobile examination interface.
+- Adaptive images.
+- Optimized animations.
+- Accessible forms.
+
+No horizontal overflow or broken layouts.
+
+---
+
+# 22. SECURITY AND PRODUCTION QUALITY
+
+Implement:
+
+- Firebase token verification.
+- Server-side authorization.
+- Secure role management.
+- Request validation.
+- Rate limiting.
+- Secure HTTP headers.
+- Correct CORS configuration.
+- Error handling.
+- Input sanitization.
+- Secure file upload validation.
+- Firestore Security Rules.
+- Storage Security Rules.
+- Firebase App Check where supported.
+- Audit logging.
+- Protected administrative operations.
+
+Never use:
+
+allow read, write: if true;
+
+as production security rules.
+
+Firebase Admin SDK bypasses Firestore Security Rules, so backend authorization must independently protect every operation.
+
+Do not place private keys in:
+- React source code.
+- Vite environment variables exposed to the browser.
+- GitHub.
+- Public logs.
+- Client-side bundles.
+
+Do not expose sensitive information in API responses.
+
+---
+
+# 23. PROJECT ARCHITECTURE
+
+Maintain a clean and understandable structure.
+
+Use an architecture similar to:
+
+client/
+  src/
+    components/
+    layouts/
+    pages/
+    features/
+    hooks/
+    services/
+    contexts/
+    routes/
+    lib/
+    styles/
+    types/
+
+server/
+  src/
+    config/
+    middleware/
+    routes/
+    controllers/
+    services/
+    repositories/
+    validators/
+    utils/
+    types/
+
+shared/
+  types/
+  schemas/
+
+firebase/
+  firestore.rules
+  firestore.indexes.json
+  storage.rules
+
+tests/
+  auth/
+  api/
+  database/
+  courses/
+  exams/
+  security/
+
+Configuration:
+- package.json
+- package-lock.json
+- tsconfig.json
+- vite.config.ts
+- .env.example
+- .nvmrc
+- README.md
+
+Adapt this structure to the existing repository instead of unnecessarily duplicating or deleting existing working files.
+
+---
+
+# 24. API ARCHITECTURE
+
+Implement authenticated REST endpoints.
+
+Examples:
+
+Authentication:
+- GET /api/auth/me
+
+Users:
+- GET /api/users/me
+- PATCH /api/users/me
+
+Courses:
+- GET /api/courses
+- GET /api/courses/:id
+- POST /api/courses
+- PATCH /api/courses/:id
+- DELETE /api/courses/:id
+
+Enrollments:
+- POST /api/enrollments
+- GET /api/enrollments/me
+
+Progress:
+- GET /api/progress/me
+- POST /api/progress/lessons/:lessonId
+
+Examinations:
+- GET /api/exams
+- POST /api/exams/:id/attempts
+- GET /api/exams/attempts/:attemptId
+- PUT /api/exams/attempts/:attemptId/answers
+- POST /api/exams/attempts/:attemptId/submit
+- GET /api/exams/results/me
+
+Notifications:
+- GET /api/notifications
+- PATCH /api/notifications/:id/read
+
+Administration:
+- GET /api/admin/dashboard
+- GET /api/admin/users
+- PATCH /api/admin/users/:id/role
+- POST /api/admin/announcements
+
+Implement correct HTTP status codes, authentication, validation, pagination and error responses.
+
+These routes must perform actual operations against Firebase, not return hardcoded example responses.
+
+---
+
+# 25. ENVIRONMENT AND CONFIGURATION
+
+Use environment variables correctly.
+
+Create a safe .env.example containing variable names and descriptions, without real secrets.
+
+Separate:
+- Public Firebase client configuration.
+- Private Firebase Admin configuration.
+- Server environment configuration.
+
+Use the following principles:
+
+- Client configuration must contain only values intended for browser use.
+- Private service credentials must remain server-side.
+- Prefer supported managed credentials where available.
+- Never commit .env files.
+- Never print secrets in logs.
+
+If a credential cannot be provisioned automatically, identify the exact remaining setup requirement rather than pretending it is configured.
+
+---
+
+# 26. NPM AND RENDER DEPLOYMENT
+
+This is mandatory.
+
+Use npm exclusively.
+
+Use Node.js 22 LTS.
+
+Do not introduce Bun or change package managers.
+
+### Package scripts
+
+Configure correct scripts for:
+
+- npm install
+- npm run dev
+- npm run build
+- npm start
+- npm test
+
+### Production build
+
+The build process must:
+
+1. Build the React frontend.
+2. Compile the backend.
+3. Generate the actual production server entry point.
+4. Ensure all required assets are available.
+5. Ensure the start command points to the generated file.
+
+Do not configure:
+
+node dist/server.mjs
+
+unless the production build actually generates dist/server.mjs.
+
+### Render
+
+Configure the project for a Render Node.js Web Service.
+
+Expected commands, once verified against the actual source structure:
+
+Build Command:
+npm ci && npm run build
+
+Start Command:
+npm start
+
+Requirements:
+- Respect process.env.PORT.
+- Bind to 0.0.0.0.
+- Provide GET /api/health.
+- Serve the frontend production build.
+- Support React client-side routing.
+- Handle API errors.
+- Handle graceful shutdown.
+- Avoid development-only server dependencies in production.
+
+If npm ci fails because the lockfile is inconsistent, fix the lockfile rather than switching package managers.
+
+Do not report a successful build without running the actual build.
+
+---
+
+# 27. TESTING AND VERIFICATION
+
+Create and execute tests for:
+
+### Authentication
+- Email registration.
+- Email login.
+- Google authentication integration.
+- Invalid credentials.
+- Session persistence.
+- Protected routes.
+
+### Database
+- User profile creation.
+- Course retrieval.
+- Course enrollment.
+- Progress updates.
+- Bookmarks.
+- Database access restrictions.
+
+### Examination
+- Attempt creation.
+- Answer autosave.
+- Timer validation.
+- Server-side scoring.
+- Negative marking.
+- Duplicate submission prevention.
+- Result retrieval.
+
+### Administration
+- Role restrictions.
+- Unauthorized API requests.
+- Course management.
+- Question management.
+- User management.
+
+### Production
+- npm install or npm ci.
+- npm run build.
+- npm start.
+- GET /api/health.
+- Frontend page loading.
+- Authentication flow.
+- Firebase connectivity.
+
+Use Firebase Emulator Suite where appropriate.
+
+Never use production user data for tests.
+
+---
+
+# 28. IMPLEMENTATION PHASES
+
+Execute development in the following order.
+
+**Phase 1 — Project inspection**
+- Inspect all files.
+- Understand current architecture.
+- Identify existing working features.
+- Identify broken code and Supabase references.
+- Produce a concise implementation plan.
+
+**Phase 2 — Infrastructure**
+- Configure Firebase.
+- Implement backend initialization.
+- Configure environment handling.
+- Configure Firestore and Storage security.
+
+**Phase 3 — Authentication**
+- Implement email/password.
+- Implement actual Google login.
+- Implement session management.
+- Implement protected routes.
+
+**Phase 4 — Database and APIs**
+- Implement Firestore collections.
+- Implement backend services.
+- Implement secure REST APIs.
+
+**Phase 5 — Learning platform**
+- Implement courses.
+- Implement learning paths.
+- Implement lessons.
+- Implement progress tracking.
+- Implement YouTube Learning Hub.
+
+**Phase 6 — Practical education**
+- Implement labs.
+- Implement challenges.
+- Implement examinations.
+- Implement scoring.
+- Implement certificates.
+
+**Phase 7 — Dashboards**
+- Implement student dashboard.
+- Implement instructor dashboard.
+- Implement administrator dashboard.
+- Implement super administrator controls.
+
+**Phase 8 — Notifications**
+- Implement in-app notifications.
+- Implement FCM integration.
+
+**Phase 9 — Visual refinement**
+- Apply complete cinematic visual design.
+- Implement motion.
+- Optimize responsive layouts.
+- Improve accessibility.
+
+**Phase 10 — Testing and deployment**
+- Run all tests.
+- Run production build.
+- Run production server.
+- Fix every blocking error.
+- Prepare Render deployment.
+
+---
+
+# 29. NON-NEGOTIABLE DEVELOPMENT RULES
+
+1. Do not create a static website.
+2. Do not create fake authentication.
+3. Do not create decorative buttons without functionality.
+4. Do not use localStorage as the main database.
+5. Do not use fake production statistics.
+6. Do not create disconnected frontend and backend implementations.
+7. Do not remove the YouTube Learning Hub.
+8. Do not remove Google login.
+9. Do not remove email/password authentication.
+10. Do not remove existing working features.
+11. Do not introduce Supabase.
+12. Do not introduce Bun.
+13. Do not expose private credentials.
+14. Do not use insecure Firebase rules.
+15. Do not hardcode administrator privileges in the frontend.
+16. Do not send examination answer keys to students.
+17. Do not claim an integration works without testing it.
+18. Do not leave broken imports or missing production files.
+19. Do not silently replace working implementations with placeholders.
+20. Do not stop after generating a plan or documentation.
+
+If an external service requires authorization or a configuration action, clearly identify it.
+
+If an API or integration is unavailable, implement the supported architecture and explicitly report the remaining dependency.
+
+---
+
+# 30. FINAL ACCEPTANCE CRITERIA
+
+The project is complete only when:
+
+- The website runs locally.
+- The frontend and backend communicate correctly.
+- Firebase Authentication works.
+- Google sign-in works with a real Google account.
+- Email/password login works.
+- User profiles persist.
+- Firestore reads and writes work.
+- Course enrollment works.
+- Learning progress persists.
+- YouTube Learning Hub works.
+- Examination attempts and scoring work.
+- Administrator permissions are enforced.
+- Storage access is secured.
+- Notifications function where configured.
+- All major pages are responsive.
+- Cinematic design is consistent.
+- npm run build succeeds.
+- npm start successfully launches the production server.
+- The generated production server file exists.
+- The health endpoint responds successfully.
+- Render deployment configuration is correct.
+
+At the end, provide:
+
+1. Implemented features.
+2. Actual project structure.
+3. Firebase services configured.
+4. Google login verification result.
+5. Database collections created.
+6. API endpoints implemented.
+7. Tests executed and their results.
+8. Build command.
+9. Start command.
+10. Remaining user authorization or setup actions, if any.
+
+**FINAL INSTRUCTION:**
+
+Build OBSIDIAN as a complete, secure, premium, cinematic, scalable cybersecurity education platform.
+
+Prioritize real functionality, accurate implementation, security and exceptional visual quality.
+
+Work directly in the existing project. Inspect before changing. Implement before claiming completion. Test before declaring success.
