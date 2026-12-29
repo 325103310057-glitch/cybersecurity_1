@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /ws/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /skill-passport
+
+Sitemap: https://cybersecurity-1-uq5h.onrender.com/sitemap.xml

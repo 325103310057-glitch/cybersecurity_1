@@ -87,6 +87,7 @@ import {
   PT_CURRICULUM_LEVELS,
   reviewPacketTracerSubmission,
 } from './server/packetTracerData.ts';
+import { buildRobotsTxt, buildSitemapXml } from './server/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -239,6 +240,21 @@ app.get('/api/health', (_req: Request, res: Response) => {
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
   });
+});
+
+// Dynamic SEO Endpoints (served before Vite/static/SPA fallback)
+app.get('/sitemap.xml', (_req: Request, res: Response) => {
+  res.status(200);
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildSitemapXml());
+});
+
+app.get('/robots.txt', (_req: Request, res: Response) => {
+  res.status(200);
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildRobotsTxt());
 });
 
 // Verify Firebase ID token identity and authoritative server-side role (zero IAM required)
@@ -1334,12 +1350,39 @@ async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
   const port = Number(process.env.PORT) || 3000;
 
+  const server = http.createServer(app);
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
+    const disableHmr = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : { server, path: '/__vite_hmr' },
+        ...(disableHmr ? { ws: false } : {}),
+      },
       appType: 'spa',
     });
+    if (disableHmr) {
+      app.get('/@vite/client', async (_req: Request, res: Response, next: NextFunction) => {
+        try {
+          const transformed = await vite.transformRequest('/@vite/client');
+          if (!transformed?.code) {
+            next();
+            return;
+          }
+          const patched = transformed.code.replace(
+            'transport.connect(createHMRHandler(handleMessage));',
+            '/* HMR WebSocket disabled (DISABLE_HMR=true) */'
+          );
+          res.setHeader('Content-Type', 'application/javascript');
+          res.setHeader('Cache-Control', 'no-cache');
+          res.send(patched);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname);
@@ -1357,8 +1400,6 @@ async function startServer() {
     console.error('Server error:', err.message);
     res.status(500).json({ error: 'Internal server error.' });
   });
-
-  const server = http.createServer(app);
 
   // Authenticated WebSocket PTY gateway on /ws/cyberlabs (first-frame Firebase token auth)
   const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
