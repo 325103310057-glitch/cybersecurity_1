@@ -326,7 +326,7 @@ export function YouTubeHubPage() {
     : undefined;
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b hairline-dark pb-10">

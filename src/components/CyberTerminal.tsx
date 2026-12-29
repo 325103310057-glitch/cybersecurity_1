@@ -119,11 +119,12 @@ export function CyberTerminal({
 
     let cancelled = false;
 
+    const isNarrow = window.innerWidth < 480;
     const term = new Terminal({
       cursorBlink: true,
       cursorStyle: 'block',
       fontFamily: '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace',
-      fontSize: 13.5,
+      fontSize: isNarrow ? 11.5 : 13.5,
       lineHeight: 1.32,
       scrollback: 3000,
       theme: {
@@ -367,7 +368,7 @@ export function CyberTerminal({
   return (
     <div
       className={`flex flex-col bg-[#080C12] border border-[#2A3946] ${
-        fullscreen ? 'fixed inset-0 z-50 border-0' : 'h-full min-h-[460px]'
+        fullscreen ? 'fixed inset-0 z-50 border-0 pt-safe pb-safe pl-safe pr-safe' : 'h-full min-h-[380px] sm:min-h-[460px]'
       }`}
     >
       {/* Terminal Tab & Status Header */}
@@ -506,7 +507,7 @@ export function CyberTerminal({
       {/* Main Split: Optional Workspace File Drawer + Live xterm.js Canvas */}
       <div className="relative flex-1 flex min-h-0 overflow-hidden">
         {filesOpen && (
-          <div className="w-64 shrink-0 border-r border-[#2A3946] bg-[#121B25] flex flex-col min-h-0">
+          <div className="absolute inset-y-0 left-0 z-20 sm:static w-64 max-w-[82%] shrink-0 border-r border-[#2A3946] bg-[#121B25] flex flex-col min-h-0 shadow-2xl sm:shadow-none">
             <div className="px-3 py-2 border-b border-[#2A3946] flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8BC7D8]">
                 ~/ Workspace

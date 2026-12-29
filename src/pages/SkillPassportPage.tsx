@@ -99,7 +99,7 @@ export function SkillPassportPage() {
   const passedExams = examResults.filter((e) => e.passed).length;
 
   return (
-    <div className="bg-[#F1F5F7] text-[#15232D] min-h-screen">
+    <div className="bg-[#F1F5F7] text-[#15232D] min-h-dvh">
       <section className="border-b border-[#D3DEE5] bg-[#FAFCFD]">
         <div className="max-w-6xl mx-auto px-6 py-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div className="space-y-2">

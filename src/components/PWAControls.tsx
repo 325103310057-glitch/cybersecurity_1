@@ -94,14 +94,14 @@ export function PWAInstallButton({ compact = false }: { compact?: boolean }) {
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#080C12]/80 p-4">
             <div className="w-full max-w-sm border border-[#2A3946] bg-[#121B25] p-6 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-medium text-[#F2F6F9]">
                   Install on iPhone / iPad
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  className="text-[#A9B8C5] hover:text-[#F2F6F9] cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-[#A9B8C5] hover:text-[#F2F6F9] cursor-pointer"
                   aria-label="Close install guide"
                 >
                   <X className="w-4 h-4" />
@@ -121,7 +121,7 @@ export function PWAInstallButton({ compact = false }: { compact?: boolean }) {
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full py-2 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold cursor-pointer"
+                className="w-full min-h-[44px] py-2 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold cursor-pointer"
               >
                 Understood
               </button>
@@ -154,9 +154,9 @@ export function OfflineIndicator() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 border border-[#D6A75D]/60 bg-[#121B25] px-3.5 py-2 text-xs text-[#D6A75D] font-mono">
+    <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 right-4 sm:right-auto sm:max-w-md z-50 flex items-center gap-2 border border-[#D6A75D]/60 bg-[#121B25] px-3.5 py-2 text-xs text-[#D6A75D] font-mono">
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
-      <span>Offline Mode — Cached study materials only (live labs paused).</span>
+      <span className="leading-snug">Offline Mode — Cached study materials only (live labs paused).</span>
     </div>
   );
 }

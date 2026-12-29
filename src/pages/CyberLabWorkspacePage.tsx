@@ -216,7 +216,7 @@ export function CyberLabWorkspacePage() {
   const allCompleted = session ? completedSet.size >= lab.tasks.length : false;
 
   return (
-    <div className="bg-[#080C12] text-[#F2F6F9] flex flex-col min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)]">
+    <div className="bg-[#080C12] text-[#F2F6F9] flex flex-col min-h-[calc(100dvh-4rem-env(safe-area-inset-top,0px))] lg:h-[calc(100dvh-4rem-env(safe-area-inset-top,0px))] pb-safe lg:pb-0">
       {/* Workstation Top Bar */}
       <header className="shrink-0 border-b border-[#2A3946] bg-[#121B25] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">

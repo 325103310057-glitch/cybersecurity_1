@@ -55,7 +55,7 @@ export function EcosystemHubPage() {
   }, [cat, q]);
 
   return (
-    <div className="bg-[#080C12] text-[#F2F6F9] min-h-screen">
+    <div className="bg-[#080C12] text-[#F2F6F9] min-h-dvh">
       <section className="border-b border-[#2A3946] glacial-sheen">
         <div className="max-w-7xl mx-auto px-6 py-16 space-y-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">

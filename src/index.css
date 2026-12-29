@@ -64,14 +64,36 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
     background-color: #080c12;
     color: #f2f6f9;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(139, 199, 216, 0.14);
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   h1,
@@ -84,6 +106,42 @@
     outline: 2px solid #8bc7d8;
     outline-offset: 2px;
   }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs on narrow screens */
+  @media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+/* Safe-area inset helpers for notches, rounded corners, and home bars */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .font-display {

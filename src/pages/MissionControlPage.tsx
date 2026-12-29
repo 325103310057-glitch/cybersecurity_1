@@ -126,7 +126,7 @@ export function MissionControlPage() {
   const completedCount = MISSIONS.filter((m) => progress[m.labId]?.completed).length;
 
   return (
-    <div className="bg-[#080C12] text-[#F2F6F9] min-h-screen">
+    <div className="bg-[#080C12] text-[#F2F6F9] min-h-dvh">
       <section className="border-b border-[#2A3946] glacial-sheen">
         <div className="max-w-7xl mx-auto px-6 py-14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-3xl">

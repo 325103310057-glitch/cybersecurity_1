@@ -56,7 +56,7 @@ export function CoursesPage() {
   ];
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
         <div className="space-y-4 max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -229,7 +229,7 @@ export function CourseDetailPage() {
   };
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-14 space-y-14">
         <Link
           to="/courses"
@@ -538,7 +538,7 @@ export function LessonPlayerPage() {
   };
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Sidebar Syllabus */}
         <aside className="lg:col-span-4 space-y-6 order-2 lg:order-1">

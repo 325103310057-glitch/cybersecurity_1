@@ -147,21 +147,21 @@ export function AiMentorPage() {
   const activeModeObj = modes.find((m) => m.id === mode) || modes[0];
 
   return (
-    <div className="bg-[#080C12] text-[#F2F6F9] min-h-[calc(100vh-4rem)]">
+    <div className="bg-[#080C12] text-[#F2F6F9] min-h-[calc(100dvh-4rem-env(safe-area-inset-top,0px))]">
       <section className="border-b border-[#2A3946] glacial-sheen">
-        <div className="max-w-7xl mx-auto px-6 py-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
               Division E // AI Intelligence Mentor
             </p>
-            <h1 className="font-display text-4xl font-medium tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight">
               AI Intelligence Mentor
             </h1>
             <p className="text-sm text-[#A9B8C5] leading-relaxed">
               Context-aware cybersecurity tutoring, lab hints, code debugging, log analysis, and interview coaching — powered server-side with strict academic integrity guardrails.
             </p>
           </div>
-          <div className="border border-[#2A3946] bg-[#121B25] px-4 py-3 text-xs space-y-1 min-w-[240px]">
+          <div className="border border-[#2A3946] bg-[#121B25] px-4 py-3 text-xs space-y-1 w-full lg:w-auto lg:min-w-[240px]">
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8BC7D8]">
               Service Status
             </p>

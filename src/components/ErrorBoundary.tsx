@@ -35,7 +35,7 @@ export class ErrorBoundary extends React.Component<
         // plain string message
       }
       return (
-        <div className="min-h-screen bg-[#080C12] text-[#F2F6F9] flex items-center justify-center p-6">
+        <div className="min-h-dvh bg-[#080C12] text-[#F2F6F9] flex items-center justify-center p-4 sm:p-6 pt-safe pb-safe">
           <div className="max-w-lg w-full border border-[#2A3946] surface-graphite p-8 space-y-5">
             <DraqenorLogo variant="horizontal" theme="dark" showDescriptor size="sm" />
             <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#8BC7D8] pt-2">

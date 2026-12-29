@@ -20,7 +20,7 @@ export function ExamCentrePage() {
   }, []);
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
         <div className="space-y-4 max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -190,7 +190,7 @@ export function ExamAttemptPage() {
   // Results View
   if (result) {
     return (
-      <div className="bg-[#080C12] min-h-screen">
+      <div className="bg-[#080C12] min-h-dvh">
         <div className="max-w-4xl mx-auto px-6 py-16 space-y-10">
           <div className="border hairline-glacial bg-[#121B25] p-8 sm:p-10 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -326,7 +326,7 @@ export function ExamAttemptPage() {
   // Instructions Screen
   if (!started) {
     return (
-      <div className="bg-[#080C12] min-h-screen">
+      <div className="bg-[#080C12] min-h-dvh">
         <div className="max-w-3xl mx-auto px-6 py-16 space-y-8">
           <div className="space-y-3">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
@@ -399,7 +399,7 @@ export function ExamAttemptPage() {
   };
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-6xl mx-auto px-6 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b hairline-dark pb-4">
           <div>

@@ -62,7 +62,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#080C12] text-[#8BC7D8] flex flex-col items-center justify-center gap-4 font-mono text-xs tracking-[0.22em] uppercase">
+      <div className="min-h-dvh bg-[#080C12] text-[#8BC7D8] flex flex-col items-center justify-center gap-4 font-mono text-xs tracking-[0.22em] uppercase">
         <DraqenorLogo variant="symbol" theme="dark" size="lg" animated />
         <span>Verifying session...</span>
       </div>
@@ -76,7 +76,7 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
   const { user, isAdmin, loading, authReady } = useAuth();
   if (loading || !authReady) {
     return (
-      <div className="min-h-screen bg-[#080C12] text-[#8BC7D8] flex flex-col items-center justify-center gap-4 font-mono text-xs tracking-[0.22em] uppercase">
+      <div className="min-h-dvh bg-[#080C12] text-[#8BC7D8] flex flex-col items-center justify-center gap-4 font-mono text-xs tracking-[0.22em] uppercase">
         <DraqenorLogo variant="symbol" theme="dark" size="lg" animated />
         <span>Verifying privileges...</span>
       </div>

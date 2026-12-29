@@ -332,7 +332,7 @@ export function AdminCertificatesPage() {
                   </p>
                   <p className="text-[#A9B8C5]">{sub.validationSummary}</p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2 min-w-[300px]">
+                <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto lg:min-w-[300px]">
                   <input
                     type="text"
                     placeholder="Instructor feedback..."

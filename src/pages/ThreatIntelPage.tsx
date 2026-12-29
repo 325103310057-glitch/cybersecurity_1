@@ -98,21 +98,21 @@ export function ThreatIntelPage() {
   });
 
   return (
-    <div className="bg-[#080C12] text-[#F2F6F9] min-h-screen">
+    <div className="bg-[#080C12] text-[#F2F6F9] min-h-dvh">
       <section className="border-b border-[#2A3946] glacial-sheen">
-        <div className="max-w-7xl mx-auto px-6 py-14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
               Division H // Threat Intelligence Observatory
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-tight">
+            <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight">
               Threat Intelligence Observatory
             </h1>
             <p className="text-sm text-[#A9B8C5] leading-relaxed">
               Verified CVE advisories proxied directly from the official CISA Known Exploited Vulnerabilities feed alongside attributable standards references. Zero fabricated telemetry.
             </p>
           </div>
-          <div className="border border-[#2A3946] bg-[#121B25] p-4 space-y-2 min-w-[260px]">
+          <div className="border border-[#2A3946] bg-[#121B25] p-4 space-y-2 w-full lg:w-auto lg:min-w-[260px]">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8BC7D8]">
                 CISA KEV Feed

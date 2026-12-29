@@ -19,7 +19,7 @@ import type { PublicVerificationResult } from '../../shared/certificationTypes';
 
 export function LearningPathsPage() {
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-14">
         <div className="space-y-4 max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -123,7 +123,7 @@ export function LearningPathsPage() {
 
 export function DomainsPage() {
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-4">
@@ -167,7 +167,7 @@ export function DomainsPage() {
 
 export function CareersPage() {
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
         <div className="space-y-4 max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -201,7 +201,7 @@ export function CareersPage() {
 
 export function ResourcesPage() {
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
         <div className="space-y-4 max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -243,7 +243,7 @@ export function ResourcesPage() {
 
 export function AboutPage() {
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-6xl mx-auto px-6 py-16 space-y-14">
         <div className="space-y-4 max-w-2xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -331,7 +331,7 @@ export function ContactPage() {
   };
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-3xl mx-auto px-6 py-16 space-y-10">
         <div className="space-y-3">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
@@ -462,7 +462,7 @@ export function VerifyCertificatePage() {
   };
 
   return (
-    <div className="bg-[#080C12] min-h-screen">
+    <div className="bg-[#080C12] min-h-dvh">
       <div className="max-w-2xl mx-auto px-6 py-24 space-y-10">
         <div className="space-y-3 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">

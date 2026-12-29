@@ -205,17 +205,17 @@ export function PacketTracerPage() {
   };
 
   return (
-    <div className="bg-[#080C12] text-[#F2F6F9] min-h-screen">
+    <div className="bg-[#080C12] text-[#F2F6F9] min-h-dvh">
       {/* Header */}
       <section className="border-b border-[#2A3946] glacial-sheen">
-        <div className="max-w-7xl mx-auto px-6 py-14 space-y-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-3xl">
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
-                <Network className="w-4 h-4" />
+                <Network className="w-4 h-4 shrink-0" />
                 <span>DRAQENOR Cyber Labs // Official Desktop Integration</span>
               </div>
-              <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-tight">
+              <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight">
                 DRAQENOR Networking Lab
               </h1>
               <p className="font-mono text-xs tracking-[0.16em] uppercase text-[#C5D1DA]">
@@ -226,7 +226,7 @@ export function PacketTracerPage() {
               </p>
             </div>
 
-            <div className="border border-[#2A3946] bg-[#121B25] p-5 space-y-3 min-w-[290px]">
+            <div className="border border-[#2A3946] bg-[#121B25] p-5 space-y-3 w-full lg:w-auto lg:min-w-[290px]">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8BC7D8]">
                 Official Cisco Resources
               </p>
