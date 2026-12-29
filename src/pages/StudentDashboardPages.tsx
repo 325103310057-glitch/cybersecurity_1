@@ -1,11 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Download, Play, Trash2 } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2, Copy, Download, Eye, Play, Printer, Share2, Trash2, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { formatFirestoreError } from '../lib/firebase';
 import { COURSES, LEARNING_PATHS } from '../data/catalog';
 import { getYouTubeThumbnailUrl } from '../data/videos';
 import { downloadCertificatePdf } from '../lib/certificatePdf';
+import { CertificateCard } from '../components/CertificateCard';
+import {
+  evaluateAndIssueCertificateApi,
+  fetchCertRequirementsPublic,
+  fetchMySignedCertificates,
+} from '../services/platformExtensionsApi';
 import {
   fetchUserBookmarks,
   fetchUserCertificates,
@@ -24,6 +30,10 @@ import type {
   NotificationRecord,
   VideoProgressRecord,
 } from '../../shared/types';
+import type {
+  CourseCompletionRequirement,
+  IssuedCertificateRecord,
+} from '../../shared/certificationTypes';
 
 export function StudentOverviewPage() {
   const { user, profile, resendVerification } = useAuth();
@@ -574,14 +584,116 @@ export function StudentExamsPage() {
   );
 }
 
+type DisplayCert = Omit<CertificateRecord, 'status' | 'issuedAt'> &
+  Partial<Omit<IssuedCertificateRecord, 'status' | 'issuedAt'>> & {
+    status?: 'valid' | 'revoked' | 'expired';
+    issuedAt?: unknown;
+  };
+
 export function StudentCertificatesPage() {
-  const { user } = useAuth();
-  const [certs, setCerts] = useState<CertificateRecord[]>([]);
+  const { user, profile } = useAuth();
+  const [certs, setCerts] = useState<DisplayCert[]>([]);
+  const [requirements, setRequirements] = useState<CourseCompletionRequirement[]>([]);
+  const [previewCert, setPreviewCert] = useState<DisplayCert | null>(null);
+  const [statusMsg, setStatusMsg] = useState('');
+  const [evaluatingId, setEvaluatingId] = useState('');
+
+  const loadAll = async () => {
+    if (!user) return;
+    const [legacy, signed, reqPayload] = await Promise.all([
+      fetchUserCertificates(user.uid).catch(() => [] as CertificateRecord[]),
+      fetchMySignedCertificates().catch(() => [] as IssuedCertificateRecord[]),
+      fetchCertRequirementsPublic().catch(() => ({ requirements: [] as CourseCompletionRequirement[], templates: [] })),
+    ]);
+    const map = new Map<string, DisplayCert>();
+    for (const c of legacy) map.set(c.certificateCode, c);
+    for (const c of signed) map.set(c.certificateCode, c);
+    setCerts(Array.from(map.values()));
+    setRequirements(reqPayload.requirements);
+  };
 
   useEffect(() => {
-    if (!user) return;
-    void fetchUserCertificates(user.uid).then(setCerts).catch(() => {});
+    void loadAll();
   }, [user]);
+
+  const handleCopyVerifyLink = async (code: string) => {
+    const url = `${window.location.origin}/verify?code=${encodeURIComponent(code)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatusMsg(`Copied verification link for ${code}.`);
+    } catch {
+      setStatusMsg(`Verification link: ${url}`);
+    }
+  };
+
+  const handleShare = async (cert: DisplayCert) => {
+    const url = `${window.location.origin}/verify?code=${encodeURIComponent(cert.certificateCode)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: cert.courseTitle,
+          text: `Verify my DRAQENOR completion certificate for ${cert.courseTitle} (${cert.certificateCode}).`,
+          url,
+        });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    await handleCopyVerifyLink(cert.certificateCode);
+  };
+
+  const handleEvaluateTrack = async (courseId: string) => {
+    if (!user) return;
+    setEvaluatingId(courseId);
+    setStatusMsg('');
+    try {
+      const [enrollments, labProg, examResults] = await Promise.all([
+        fetchUserEnrollments(user.uid).catch(() => []),
+        fetchUserLabProgress(user.uid).catch(() => ({} as Record<string, { completed: boolean }>)),
+        fetchUserExamResults(user.uid).catch(() => []),
+      ]);
+      const lessonPercentByCourse: Record<string, number> = {};
+      for (const e of enrollments) lessonPercentByCourse[e.courseId] = e.progressPercent;
+      const completedLabIds = Object.entries(labProg)
+        .filter(([, v]) => v?.completed)
+        .map(([k]) => k);
+      const bestExamScorePercentByExamId: Record<string, number> = {};
+      for (const r of examResults) {
+        const rec = r as { examId?: string; percentage?: number };
+        if (rec.examId && typeof rec.percentage === 'number') {
+          bestExamScorePercentByExamId[rec.examId] = Math.max(
+            bestExamScorePercentByExamId[rec.examId] || 0,
+            rec.percentage
+          );
+        }
+      }
+
+      const outcome = await evaluateAndIssueCertificateApi({
+        courseId,
+        studentName: profile?.displayName || user.displayName || 'DRAQENOR Student',
+        lessonPercentByCourse,
+        completedLabIds,
+        bestExamScorePercentByExamId,
+      });
+
+      if (outcome.issued && outcome.certificate) {
+        setStatusMsg(`Certificate issued: ${outcome.certificate.certificateCode}.`);
+        await loadAll();
+      } else if (outcome.alreadyIssued && outcome.certificate) {
+        setStatusMsg(`You already hold active certificate ${outcome.certificate.certificateCode}.`);
+      } else {
+        setStatusMsg(
+          outcome.eligibility.missingReasons[0] ||
+            'Complete all configured module, lab, and exam requirements first.'
+        );
+      }
+    } catch (err) {
+      setStatusMsg((err as Error).message);
+    } finally {
+      setEvaluatingId('');
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -590,38 +702,174 @@ export function StudentCertificatesPage() {
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#477F9B]">
             Credentials
           </p>
-          <h1 className="font-display text-4xl font-medium text-[#15232D]">My Certificates</h1>
+          <h1 className="font-display text-4xl font-medium text-[#15232D]">MY CERTIFICATES</h1>
+          <p className="text-xs text-[#586B79]">
+            DRAQENOR-issued course completion credentials with cryptographic verification &amp; scannable QR codes. Not external or Cisco accreditation.
+          </p>
         </div>
         <Link to="/verify" className="font-mono text-xs text-[#477F9B] hover:underline">
-          Verification Page
+          Public Verification Page →
         </Link>
       </div>
+
+      {statusMsg && (
+        <div className="p-3.5 border border-[#477F9B]/40 bg-[#FAFCFD] text-xs font-mono text-[#15232D]">
+          {statusMsg}
+        </div>
+      )}
+
+      {/* Earned Certificates */}
       {certs.length === 0 ? (
         <div className="p-8 border border-[#D3DEE5] bg-[#FAFCFD] text-sm text-[#586B79]">
-          Complete 100% of a course&apos;s lessons to claim an official downloadable PDF certificate.
+          No certificates issued yet. Satisfy a course&apos;s configured lesson, lab, and examination requirements below to trigger automatic issuance.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {certs.map((c) => (
             <div
-              key={c.id}
-              className="border border-[#477F9B]/40 bg-[#FAFCFD] p-6 space-y-4"
+              key={c.certificateCode}
+              className="border border-[#477F9B]/45 bg-[#FAFCFD] p-6 space-y-4"
             >
-              <p className="text-xs text-[#477F9B] font-mono">{c.certificateCode}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-[#477F9B] font-mono">{c.certificateCode}</p>
+                <span className="font-mono text-[10px] uppercase px-2 py-0.5 border border-[#2E7D63]/40 text-[#2E7D63]">
+                  {c.status || 'valid'}
+                </span>
+              </div>
               <h2 className="font-display text-2xl font-medium text-[#15232D]">
                 {c.courseTitle}
               </h2>
               <p className="text-xs text-[#586B79]">Issued to {c.studentName}</p>
-              <button
-                type="button"
-                onClick={() => downloadCertificatePdf(c)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#15232D] text-[#FAFCFD] text-xs font-medium hover:bg-[#202D39] transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download PDF</span>
-              </button>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewCert(c)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#15232D] text-[#15232D] text-xs font-medium hover:bg-[#15232D] hover:text-[#FAFCFD] transition-colors cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" /> Preview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadCertificatePdf(c)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#15232D] text-[#FAFCFD] text-xs font-medium hover:bg-[#202D39] transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyVerifyLink(c.certificateCode)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D3DEE5] text-[#15232D] text-xs hover:border-[#477F9B] cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" /> Copy Link
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleShare(c)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D3DEE5] text-[#15232D] text-xs hover:border-[#477F9B] cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" /> Share
+                </button>
+              </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Eligibility & Automatic Issuance Check for All Tracks */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Award className="w-4 h-4 text-[#477F9B]" />
+          <h2 className="font-display text-2xl font-medium text-[#15232D]">
+            Certification Tracks &amp; Eligibility Check
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {requirements.map((req) => (
+            <div
+              key={req.courseId}
+              className="border border-[#D3DEE5] bg-[#FAFCFD] p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-1.5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#477F9B]">
+                  {req.trackType.replace('_', ' ')}
+                </p>
+                <h3 className="font-display text-xl font-medium text-[#15232D]">
+                  {req.courseTitle}
+                </h3>
+                <p className="text-[11px] text-[#586B79] leading-relaxed">
+                  {req.achievementDescription}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1 font-mono text-[10px] text-[#586B79]">
+                  {req.minLessonPercent > 0 && <span>Lessons: {req.minLessonPercent}%</span>}
+                  {req.requiredLabIds.length > 0 && <span>Labs: {req.requiredLabIds.length}</span>}
+                  {req.requiredPacketTracerLabIds.length > 0 && (
+                    <span>PT Labs: {req.requiredPacketTracerLabIds.length}</span>
+                  )}
+                  {req.requiredExamId && <span>Exam: {req.minExamScorePercent}%+</span>}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D3DEE5]">
+                <button
+                  type="button"
+                  disabled={!req.issuingEnabled || evaluatingId === req.courseId}
+                  onClick={() => void handleEvaluateTrack(req.courseId)}
+                  className="px-3.5 py-2 bg-[#15232D] text-[#FAFCFD] text-xs font-medium hover:bg-[#202D39] disabled:opacity-50 cursor-pointer"
+                >
+                  {evaluatingId === req.courseId
+                    ? 'Evaluating...'
+                    : req.issuingEnabled
+                      ? 'Check & Issue'
+                      : 'Issuance Paused'}
+                </button>
+                {req.trackType === 'packet_tracer' && (
+                  <Link
+                    to="/cyber-labs/packet-tracer"
+                    className="font-mono text-[11px] text-[#477F9B] hover:underline"
+                  >
+                    Open Packet Tracer →
+                  </Link>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Preview Modal */}
+      {previewCert && (
+        <div className="fixed inset-0 z-50 bg-[#080C12]/85 p-4 sm:p-8 flex items-center justify-center overflow-y-auto">
+          <div className="max-w-4xl w-full space-y-4">
+            <div className="flex items-center justify-between text-[#F2F6F9]">
+              <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#8BC7D8]">
+                Certificate Preview · {previewCert.certificateCode}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#2A3946] bg-[#121B25] text-xs cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" /> Print
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadCertificatePdf(previewCert)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" /> PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewCert(null)}
+                  className="p-1.5 border border-[#2A3946] bg-[#121B25] cursor-pointer"
+                  aria-label="Close preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <CertificateCard cert={previewCert} />
+          </div>
         </div>
       )}
     </div>

@@ -60,6 +60,33 @@ import {
   replyToCommunityPost,
   verifySocQuestion,
 } from './server/ecosystemData.ts';
+import {
+  evaluateCourseEligibility,
+  getCertificateStats,
+  issueCertificateIfEligible,
+  listAllCertificatesAdmin,
+  listAllRequirements,
+  listAllTemplates,
+  listCertificatesForUser,
+  reissueCertificate,
+  revokeCertificate,
+  upsertRequirement,
+  upsertTemplate,
+  verifyCertificatePublicly,
+} from './server/certificationEngine.ts';
+import {
+  buildLabDownloadArtifact,
+  CISCO_OFFICIAL_URLS,
+  getPublicPacketTracerLabs,
+  getPublicPtAssessments,
+  getUserPtSummary,
+  gradePtAssessment,
+  listAllPacketTracerSubmissionsAdmin,
+  listUserPacketTracerSubmissions,
+  processPacketTracerSubmission,
+  PT_CURRICULUM_LEVELS,
+  reviewPacketTracerSubmission,
+} from './server/packetTracerData.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -913,6 +940,388 @@ app.delete(
       return;
     }
     res.json({ deleted: true });
+  }
+);
+
+// ============================================================================
+// AUTOMATED COURSE COMPLETION CERTIFICATES & PUBLIC VERIFICATION
+// ============================================================================
+
+const certEvaluateSchema = z.object({
+  courseId: z.string().min(2).max(128),
+  studentName: z.string().min(1).max(120).optional(),
+  lessonPercentByCourse: z.record(z.string(), z.number().min(0).max(100)).optional(),
+  completedLabIds: z.array(z.string().max(128)).max(100).optional(),
+  bestExamScorePercentByExamId: z.record(z.string(), z.number().min(0).max(100)).optional(),
+});
+
+const certRevokeSchema = z.object({
+  reason: z.string().min(4).max(400),
+});
+
+const certReissueSchema = z.object({
+  studentName: z.string().min(1).max(120).optional(),
+  courseTitle: z.string().min(2).max(180).optional(),
+  achievementDescription: z.string().min(4).max(600).optional(),
+});
+
+const requirementUpdateSchema = z.object({
+  courseTitle: z.string().min(2).max(180).optional(),
+  trackType: z.enum(['academy', 'cyber_labs', 'packet_tracer', 'soc_range', 'ctf']).optional(),
+  achievementDescription: z.string().min(4).max(600).optional(),
+  issuingEnabled: z.boolean().optional(),
+  minLessonPercent: z.number().min(0).max(100).optional(),
+  requiredLabIds: z.array(z.string().max(128)).max(50).optional(),
+  requiredPacketTracerLabIds: z.array(z.string().max(128)).max(50).optional(),
+  requiredExamId: z.string().max(128).optional(),
+  minExamScorePercent: z.number().min(0).max(100).optional(),
+  requireAssignmentSubmission: z.boolean().optional(),
+  expiryMonths: z.number().min(0).max(120).optional(),
+  templateId: z.string().max(128).optional(),
+});
+
+const templateUpdateSchema = z.object({
+  name: z.string().min(2).max(140).optional(),
+  certificateTitle: z.string().min(2).max(160).optional(),
+  organizationName: z.string().min(2).max(120).optional(),
+  descriptor: z.string().min(2).max(160).optional(),
+  authorizedIssuer: z.string().min(2).max(160).optional(),
+  signatoryTitle: z.string().min(2).max(160).optional(),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  disclaimer: z.string().min(10).max(600).optional(),
+});
+
+app.get('/api/certificates/requirements', (_req: Request, res: Response) => {
+  res.json({ requirements: listAllRequirements(), templates: listAllTemplates() });
+});
+
+app.get('/api/certificates/verify/:code', (req: Request, res: Response) => {
+  res.json(verifyCertificatePublicly(String(req.params.code)));
+});
+
+app.get(
+  '/api/certificates/my',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    res.json({ certificates: listCertificatesForUser(req.user?.uid || '') });
+  }
+);
+
+app.post(
+  '/api/certificates/eligibility',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = certEvaluateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid eligibility payload.' });
+      return;
+    }
+    const uid = req.user?.uid || '';
+    const pt = getUserPtSummary(uid);
+    const result = evaluateCourseEligibility(parsed.data.courseId, {
+      userId: uid,
+      studentName:
+        parsed.data.studentName ||
+        (typeof req.user?.name === 'string' && req.user.name) ||
+        (typeof req.user?.email === 'string' && req.user.email.split('@')[0]) ||
+        'DRAQENOR Student',
+      lessonPercentByCourse: parsed.data.lessonPercentByCourse || {},
+      completedLabIds: parsed.data.completedLabIds || [],
+      completedPacketTracerLabIds: pt.completedLabIds,
+      submittedPacketTracerLabIds: pt.submittedLabIds,
+      bestExamScorePercentByExamId: {
+        ...(parsed.data.bestExamScorePercentByExamId || {}),
+        ...pt.bestScoresByAssessment,
+      },
+    });
+    if (!result) {
+      res.status(404).json({ error: 'Course requirement configuration not found.' });
+      return;
+    }
+    res.json(result);
+  }
+);
+
+app.post(
+  '/api/certificates/evaluate-and-issue',
+  requireFirebaseAuth,
+  labCreateLimiter,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = certEvaluateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid certificate issuance payload.' });
+      return;
+    }
+    const uid = req.user?.uid || '';
+    const pt = getUserPtSummary(uid);
+    const studentName =
+      parsed.data.studentName ||
+      (typeof req.user?.name === 'string' && req.user.name) ||
+      (typeof req.user?.email === 'string' && req.user.email.split('@')[0]) ||
+      'DRAQENOR Student';
+
+    const outcome = issueCertificateIfEligible(parsed.data.courseId, {
+      userId: uid,
+      studentName,
+      lessonPercentByCourse: parsed.data.lessonPercentByCourse || {},
+      completedLabIds: parsed.data.completedLabIds || [],
+      completedPacketTracerLabIds: pt.completedLabIds,
+      submittedPacketTracerLabIds: pt.submittedLabIds,
+      bestExamScorePercentByExamId: {
+        ...(parsed.data.bestExamScorePercentByExamId || {}),
+        ...pt.bestScoresByAssessment,
+      },
+    });
+    if (!outcome.eligibility) {
+      res.status(404).json({ error: 'Course not configured for certification.' });
+      return;
+    }
+    res.status(outcome.issued ? 201 : 200).json(outcome);
+  }
+);
+
+// Admin Certificate Management Routes
+app.get(
+  '/api/admin/certificates/overview',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (_req: AuthenticatedRequest, res: Response) => {
+    res.json({
+      stats: getCertificateStats(),
+      certificates: listAllCertificatesAdmin(),
+      requirements: listAllRequirements(),
+      templates: listAllTemplates(),
+    });
+  }
+);
+
+app.put(
+  '/api/admin/certificates/requirements/:courseId',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = requirementUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid course requirement configuration.' });
+      return;
+    }
+    const updated = upsertRequirement(
+      String(req.params.courseId),
+      parsed.data,
+      req.user?.uid || '',
+      typeof req.user?.email === 'string' ? req.user.email : undefined
+    );
+    res.json({ requirement: updated });
+  }
+);
+
+app.put(
+  '/api/admin/certificates/templates/:templateId',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = templateUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid certificate template fields.' });
+      return;
+    }
+    const updated = upsertTemplate(
+      String(req.params.templateId),
+      parsed.data,
+      req.user?.uid || '',
+      typeof req.user?.email === 'string' ? req.user.email : undefined
+    );
+    res.json({ template: updated });
+  }
+);
+
+app.post(
+  '/api/admin/certificates/:code/revoke',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = certRevokeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Provide an audit reason (minimum 4 characters).' });
+      return;
+    }
+    const revoked = revokeCertificate(
+      String(req.params.code),
+      parsed.data.reason,
+      req.user?.uid || '',
+      typeof req.user?.email === 'string' ? req.user.email : undefined
+    );
+    if (!revoked) {
+      res.status(404).json({ error: 'Certificate not found.' });
+      return;
+    }
+    res.json({ certificate: revoked });
+  }
+);
+
+app.post(
+  '/api/admin/certificates/:code/reissue',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = certReissueSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid reissue details.' });
+      return;
+    }
+    const replacement = reissueCertificate(
+      String(req.params.code),
+      parsed.data,
+      req.user?.uid || '',
+      typeof req.user?.email === 'string' ? req.user.email : undefined
+    );
+    if (!replacement) {
+      res.status(404).json({ error: 'Original certificate not found.' });
+      return;
+    }
+    res.status(201).json({ certificate: replacement });
+  }
+);
+
+// ============================================================================
+// DRAQENOR NETWORKING LAB — POWERED BY CISCO PACKET TRACER
+// ============================================================================
+
+const ptSubmitSchema = z.object({
+  originalFileName: z.string().min(3).max(160),
+  contentBase64: z.string().min(4).max(7_500_000),
+});
+
+const ptAssessmentSubmitSchema = z.object({
+  answers: z.record(z.string(), z.string().max(16)),
+});
+
+const ptReviewSchema = z.object({
+  decision: z.enum(['approved', 'revision_requested']),
+  feedback: z.string().min(4).max(800),
+});
+
+app.get('/api/packet-tracer/catalog', (_req: Request, res: Response) => {
+  res.json({
+    officialUrls: CISCO_OFFICIAL_URLS,
+    curriculum: PT_CURRICULUM_LEVELS,
+    labs: getPublicPacketTracerLabs(),
+    assessments: getPublicPtAssessments(),
+  });
+});
+
+app.get('/api/packet-tracer/labs/:labId/download/:kind', (req: Request, res: Response) => {
+  const kind = String(req.params.kind);
+  if (kind !== 'manual' && kind !== 'config' && kind !== 'topology') {
+    res.status(400).json({ error: 'Invalid artifact type. Use manual, config, or topology.' });
+    return;
+  }
+  const artifact = buildLabDownloadArtifact(String(req.params.labId), kind);
+  if (!artifact) {
+    res.status(404).json({ error: 'Packet Tracer lab not found.' });
+    return;
+  }
+  res.setHeader('Content-Type', artifact.contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${artifact.filename}"`);
+  res.send(artifact.content);
+});
+
+app.get(
+  '/api/packet-tracer/my-progress',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const uid = req.user?.uid || '';
+    res.json({
+      submissions: listUserPacketTracerSubmissions(uid),
+      summary: getUserPtSummary(uid),
+    });
+  }
+);
+
+app.post(
+  '/api/packet-tracer/labs/:labId/submit',
+  requireFirebaseAuth,
+  labCreateLimiter,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = ptSubmitSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Provide a valid filename and file payload (max 5 MB).' });
+      return;
+    }
+    const uid = req.user?.uid || '';
+    const displayName =
+      (typeof req.user?.name === 'string' && req.user.name) ||
+      (typeof req.user?.email === 'string' && req.user.email.split('@')[0]) ||
+      'DRAQENOR Student';
+    const result = processPacketTracerSubmission({
+      userId: uid,
+      studentName: displayName,
+      studentEmail: typeof req.user?.email === 'string' ? req.user.email : undefined,
+      labId: String(req.params.labId),
+      originalFileName: parsed.data.originalFileName,
+      contentBase64: parsed.data.contentBase64,
+    });
+    if (!result.ok) {
+      res.status(result.status || 400).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ submission: result.submission });
+  }
+);
+
+app.post(
+  '/api/packet-tracer/assessments/:assessmentId/submit',
+  requireFirebaseAuth,
+  labCreateLimiter,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = ptAssessmentSubmitSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Provide valid assessment answers.' });
+      return;
+    }
+    const result = gradePtAssessment(
+      req.user?.uid || '',
+      String(req.params.assessmentId),
+      parsed.data.answers
+    );
+    if (!result) {
+      res.status(404).json({ error: 'Networking assessment not found.' });
+      return;
+    }
+    res.json({ result });
+  }
+);
+
+app.get(
+  '/api/admin/packet-tracer/submissions',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (_req: AuthenticatedRequest, res: Response) => {
+    res.json({ submissions: listAllPacketTracerSubmissionsAdmin() });
+  }
+);
+
+app.post(
+  '/api/admin/packet-tracer/submissions/:submissionId/review',
+  requireFirebaseAuth,
+  requireAdminAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = ptReviewSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Provide a review decision and feedback.' });
+      return;
+    }
+    const updated = reviewPacketTracerSubmission(
+      String(req.params.submissionId),
+      parsed.data.decision,
+      parsed.data.feedback,
+      typeof req.user?.email === 'string' ? req.user.email : req.user?.uid || 'admin'
+    );
+    if (!updated) {
+      res.status(404).json({ error: 'Submission not found.' });
+      return;
+    }
+    res.json({ submission: updated });
   }
 );
 

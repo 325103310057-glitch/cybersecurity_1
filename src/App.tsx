@@ -21,6 +21,7 @@ import {
 import { ChallengesPage, LabsPage } from './pages/LabsAndChallengesPages';
 import { CyberLabsPage } from './pages/CyberLabsPage';
 import { CyberLabWorkspacePage } from './pages/CyberLabWorkspacePage';
+import { PacketTracerPage } from './pages/PacketTracerPage';
 import { AiMentorPage } from './pages/AiMentorPage';
 import { SocCommandCentrePage } from './pages/SocCommandCentrePage';
 import { ThreatIntelPage } from './pages/ThreatIntelPage';
@@ -48,6 +49,7 @@ import {
   AdminYouTubePage,
 } from './pages/AdminDashboardPages';
 import { AdminCyberLabsPage } from './pages/AdminCyberLabsPage';
+import { AdminCertificatesPage } from './pages/AdminCertificatesPage';
 import { InstructorConsolePage } from './pages/InstructorConsolePage';
 
 const queryClient = new QueryClient({
@@ -107,6 +109,7 @@ export default function App() {
                 />
                 <Route path="/youtube-hub" element={<YouTubeHubPage />} />
                 <Route path="/cyber-labs" element={<CyberLabsPage />} />
+                <Route path="/cyber-labs/packet-tracer" element={<PacketTracerPage />} />
                 <Route path="/cyber-labs/:labId" element={<CyberLabWorkspacePage />} />
                 <Route path="/ecosystem" element={<EcosystemHubPage />} />
                 <Route path="/ai-mentor" element={<AiMentorPage />} />
@@ -163,6 +166,7 @@ export default function App() {
                 <Route path="audit" element={<AdminAuditPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
                 <Route path="cyber-labs" element={<AdminCyberLabsPage />} />
+                <Route path="certificates" element={<AdminCertificatesPage />} />
                 <Route path="instructor" element={<InstructorConsolePage />} />
               </Route>
 

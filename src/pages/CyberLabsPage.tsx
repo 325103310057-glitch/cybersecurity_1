@@ -7,6 +7,7 @@ import {
   Clock,
   Cpu,
   HardDrive,
+  Network,
   Search,
   Shield,
   Terminal,
@@ -228,6 +229,29 @@ export function CyberLabsPage() {
       </section>
 
       <div className="max-w-7xl mx-auto px-6 py-12 space-y-14">
+        {/* Featured Cisco Packet Tracer Networking Lab Banner */}
+        <section className="border border-[#8BC7D8]/45 bg-[#121B25] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#8BC7D8]">
+              <Network className="w-3.5 h-3.5" />
+              <span>Dedicated Networking Module</span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#F2F6F9]">
+              DRAQENOR Networking Lab — Powered by Cisco Packet Tracer
+            </h2>
+            <p className="text-xs sm:text-sm text-[#A9B8C5] leading-relaxed">
+              8-level Cisco networking roadmap, 15 practical labs (VLANs, trunks, inter-VLAN routing, static/OSPF routing, DHCP, ACLs, NAT/PAT, SSHv2), interactive instructional topologies, downloadable IOS starter kits, file submission review, timed assessments, and completion certificate tracking.
+            </p>
+          </div>
+          <Link
+            to="/cyber-labs/packet-tracer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold hover:bg-[#A6D7E5] transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Open Networking Lab</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
+
         {/* Active Resume Sessions Banner */}
         {activeSessions.length > 0 && (
           <section className="border border-[#8BC7D8]/40 bg-[#121B25] p-5 space-y-3">

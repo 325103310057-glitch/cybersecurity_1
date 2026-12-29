@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Search } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   CAREER_PATHWAYS,
   COURSES,
@@ -13,7 +13,9 @@ import { SafeImage } from '../components/SafeImage';
 import { DraqenorLogo } from '../components/DraqenorLogo';
 import { BRAND_DIVISIONS, DRAQENOR_BRAND } from '../data/brand';
 import { verifyCertificateByCode } from '../services/firestoreService';
+import { verifyCertificateApi } from '../services/platformExtensionsApi';
 import type { CertificateRecord } from '../../shared/types';
+import type { PublicVerificationResult } from '../../shared/certificationTypes';
 
 export function LearningPathsPage() {
   return (
@@ -414,17 +416,49 @@ export function ContactPage() {
 }
 
 export function VerifyCertificatePage() {
-  const [code, setCode] = useState('');
-  const [result, setResult] = useState<CertificateRecord | null | undefined>(undefined);
+  const [searchParams] = useSearchParams();
+  const initialCode = searchParams.get('code') || searchParams.get('id') || '';
+  const [code, setCode] = useState(initialCode);
+  const [apiResult, setApiResult] = useState<PublicVerificationResult | null>(null);
+  const [legacyResult, setLegacyResult] = useState<CertificateRecord | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const runVerification = async (target: string) => {
+    const clean = target.trim().toUpperCase();
+    if (!clean) return;
+    setBusy(true);
+    setNotFound(false);
+    setApiResult(null);
+    setLegacyResult(null);
+    try {
+      const serverCheck = await verifyCertificateApi(clean);
+      if (serverCheck.found) {
+        setApiResult(serverCheck);
+        setBusy(false);
+        return;
+      }
+    } catch {
+      // fall through to Firestore lookup for legacy records
+    }
+    const found = await verifyCertificateByCode(clean);
+    if (found) {
+      setLegacyResult(found);
+    } else {
+      setNotFound(true);
+    }
+    setBusy(false);
+  };
+
+  useEffect(() => {
+    if (initialCode) {
+      void runVerification(initialCode);
+    }
+  }, [initialCode]);
 
   const handleVerify = async (e: FormEvent) => {
     e.preventDefault();
-    if (!code.trim()) return;
-    setBusy(true);
-    const found = await verifyCertificateByCode(code);
-    setResult(found);
-    setBusy(false);
+    await runVerification(code);
   };
 
   return (
@@ -432,13 +466,13 @@ export function VerifyCertificatePage() {
       <div className="max-w-2xl mx-auto px-6 py-24 space-y-10">
         <div className="space-y-3 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#8BC7D8]">
-            Public Verification
+            Public Credential Verification
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-tight text-[#F2F6F9]">
             Verify Certificate
           </h1>
           <p className="text-sm text-[#A9B8C5]">
-            Enter a certificate verification code (for example, OBS-LINUXN-XXXXXX) to confirm authenticity against Cloud Firestore.
+            Enter a unique DRAQENOR certificate ID (for example, DRQ-LINUXN-XXXXXX-XXXXXX) or scan its embedded QR code to confirm authenticity, status, and issuer signature.
           </p>
         </div>
 
@@ -462,25 +496,90 @@ export function VerifyCertificatePage() {
           </button>
         </form>
 
-        {result === null && (
-          <div className="p-6 border border-[#D97979]/40 bg-[#D97979]/10 text-sm text-[#F2F6F9] text-center">
-            No valid certificate record was found for that identifier.
+        {notFound && (
+          <div className="p-6 border border-[#D97979]/40 bg-[#D97979]/10 text-sm text-[#F2F6F9] text-center space-y-1">
+            <p className="font-medium">No matching certificate record was found.</p>
+            <p className="text-xs text-[#A9B8C5]">Confirm the identifier printed below the QR code and try again.</p>
           </div>
         )}
 
-        {result && (
+        {apiResult && apiResult.found && (
+          <div className="p-8 border border-[#8BC7D8]/50 bg-[#121B25] space-y-5">
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1 border font-mono text-xs uppercase ${
+                apiResult.valid
+                  ? 'border-[#64B99A]/45 bg-[#64B99A]/10 text-[#64B99A]'
+                  : apiResult.status === 'revoked'
+                    ? 'border-[#D97979]/45 bg-[#D97979]/10 text-[#D97979]'
+                    : 'border-[#D6A75D]/45 bg-[#D6A75D]/10 text-[#D6A75D]'
+              }`}
+            >
+              {apiResult.valid ? (
+                <ShieldCheck className="w-4 h-4" />
+              ) : (
+                <ShieldAlert className="w-4 h-4" />
+              )}
+              <span>
+                Status: {apiResult.status?.toUpperCase()}
+                {apiResult.signatureValid ? ' · SIGNATURE VERIFIED' : ''}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-mono text-[#A9B8C5] uppercase">Recipient</p>
+              <h2 className="font-display text-3xl font-medium text-[#F2F6F9]">
+                {apiResult.studentName}
+              </h2>
+            </div>
+            <p className="text-sm text-[#A9B8C5]">
+              Completed <span className="text-[#F2F6F9] font-medium">{apiResult.courseTitle}</span>
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#2A3946] text-xs font-mono">
+              <div>
+                <p className="text-[#7E92A2] text-[10px] uppercase">Certificate ID</p>
+                <p className="text-[#8BC7D8]">{apiResult.certificateCode}</p>
+              </div>
+              <div>
+                <p className="text-[#7E92A2] text-[10px] uppercase">Issuing Organisation</p>
+                <p className="text-[#F2F6F9]">{apiResult.issuerName}</p>
+              </div>
+              <div>
+                <p className="text-[#7E92A2] text-[10px] uppercase">Issued Date</p>
+                <p className="text-[#F2F6F9]">
+                  {apiResult.issuedAt ? new Date(apiResult.issuedAt).toLocaleDateString() : '—'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#7E92A2] text-[10px] uppercase">Signature Fingerprint</p>
+                <p className="text-[#64B99A]">{apiResult.signatureFingerprint}</p>
+              </div>
+            </div>
+            {apiResult.revocationReason && (
+              <p className="text-xs text-[#D97979] border border-[#D97979]/35 bg-[#D97979]/10 p-3">
+                Revocation Audit Reason: {apiResult.revocationReason}
+              </p>
+            )}
+            <p className="text-[11px] text-[#7E92A2] pt-2 border-t border-[#2A3946]">
+              {apiResult.disclaimer}
+            </p>
+          </div>
+        )}
+
+        {legacyResult && (
           <div className="p-8 border hairline-glacial bg-[#121B25] space-y-4">
             <div className="flex items-center gap-2 font-mono text-xs text-[#64B99A]">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Status: {result.status === 'valid' ? 'Verified Valid' : 'Revoked'}</span>
+              <span>Status: {legacyResult.status === 'valid' ? 'Verified Valid' : 'Revoked'}</span>
             </div>
             <h2 className="font-display text-3xl font-medium text-[#F2F6F9]">
-              {result.studentName}
+              {legacyResult.studentName}
             </h2>
             <p className="text-sm text-[#A9B8C5]">
-              Completed <span className="text-[#F2F6F9]">{result.courseTitle}</span>
+              Completed <span className="text-[#F2F6F9]">{legacyResult.courseTitle}</span>
             </p>
-            <p className="text-xs font-mono text-[#8BC7D8]">ID: {result.certificateCode}</p>
+            <p className="text-xs font-mono text-[#8BC7D8]">ID: {legacyResult.certificateCode}</p>
+            <p className="text-[11px] text-[#7E92A2] pt-2 border-t border-[#2A3946]">
+              Issued by DRAQENOR — Cyber Intelligence Academy. Not a Cisco, government, university, or externally accredited qualification.
+            </p>
           </div>
         )}
       </div>
