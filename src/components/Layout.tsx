@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Shield,
+  ShieldCheck,
   Target,
   User,
   X,
@@ -263,6 +264,7 @@ export function DashboardLayout({ mode = 'student' }: { mode?: 'student' | 'admi
     { to: '/admin/youtube', label: 'YouTube Hub', icon: Youtube },
     { to: '/admin/announcements', label: 'Announcements', icon: Bell },
     { to: '/admin/audit', label: 'Audit Logs', icon: Shield },
+    { to: '/admin/settings', label: 'Security Settings', icon: ShieldCheck },
     { to: '/labs', label: 'Labs Catalogue', icon: FlaskConical },
   ];
 
@@ -345,13 +347,18 @@ export function DashboardLayout({ mode = 'student' }: { mode?: 'student' | 'admi
         </nav>
 
         <div className="p-4 border-t hairline-border space-y-3">
-          <div className="px-2">
+          <div className="px-2 space-y-1.5">
             <p className="text-sm font-medium text-[#F2EBDD] truncate">
               {profile?.displayName || 'Learner'}
             </p>
-            <p className="text-xs text-[#B8B0A3] truncate capitalize">
-              {(profile?.role || 'student').replace('_', ' ')}
-            </p>
+            {isAdmin ? (
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-[#C7A875]/60 text-[#C7A875]">
+                <Shield className="w-3 h-3 shrink-0" />
+                Administrator
+              </span>
+            ) : (
+              <p className="text-xs text-[#B8B0A3] truncate">Student</p>
+            )}
           </div>
           <button
             type="button"
@@ -379,6 +386,12 @@ export function DashboardLayout({ mode = 'student' }: { mode?: 'student' | 'admi
             <span className="text-sm text-[#B8B0A3] truncate">
               {mode === 'admin' ? 'Administration Console' : 'Student Workspace'}
             </span>
+            {isAdmin && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] tracking-wider uppercase border border-[#C7A875]/60 text-[#C7A875] shrink-0">
+                <Shield className="w-3 h-3" />
+                Administrator
+              </span>
+            )}
           </div>
           <Link
             to="/youtube-hub"

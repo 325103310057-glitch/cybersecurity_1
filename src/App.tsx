@@ -33,6 +33,7 @@ import {
   AdminAnnouncementsPage,
   AdminAuditPage,
   AdminOverviewPage,
+  AdminSettingsPage,
   AdminUsersPage,
   AdminYouTubePage,
 } from './pages/AdminDashboardPages';
@@ -57,8 +58,8 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 }
 
 function RequireAdmin({ children }: { children: React.ReactNode }) {
-  const { user, isAdmin, loading } = useAuth();
-  if (loading) {
+  const { user, isAdmin, loading, authReady } = useAuth();
+  if (loading || !authReady) {
     return (
       <div className="min-h-screen bg-[#101010] text-[#C7A875] flex items-center justify-center text-sm">
         Verifying privileges...
@@ -137,6 +138,7 @@ export default function App() {
                 <Route path="youtube" element={<AdminYouTubePage />} />
                 <Route path="announcements" element={<AdminAnnouncementsPage />} />
                 <Route path="audit" element={<AdminAuditPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
               </Route>
 
               {/* Fallback */}

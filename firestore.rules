@@ -34,34 +34,25 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isBootstrappedSuperAdmin() {
+    function isAuthorizedAdminEmail() {
       return isVerifiedEmail() &&
         request.auth.token.email is string &&
-        request.auth.token.email.lower() == '325103310057@gvpce.ac.in';
+        request.auth.token.email.lower() in [
+          '325103310057@gvpce.ac.in',
+          'dheerajchukka886@gmail.com'
+        ];
     }
 
     function isAdmin() {
-      return isBootstrappedSuperAdmin() || (
-        isVerifiedEmail() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['admin', 'super_admin']
-      );
+      return isAuthorizedAdminEmail();
     }
 
     function isSuperAdmin() {
-      return isBootstrappedSuperAdmin() || (
-        isVerifiedEmail() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin'
-      );
+      return isAuthorizedAdminEmail();
     }
 
     function isInstructorOrAdmin() {
-      return isAdmin() || (
-        isVerifiedEmail() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'instructor'
-      );
+      return isAuthorizedAdminEmail();
     }
 
     function isSafeUrl(url) {
@@ -258,7 +249,7 @@ service cloud.firestore {
     // Collection Rules
     // -------------------------------------------------------------------------
 
-    // User Profiles (PII isolated to owner or Admin)
+    // User Profiles (PII isolated to owner or Authorized Admin)
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
@@ -271,13 +262,8 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         incoming().suspended == false &&
         (
-          incoming().role == 'student' ||
-          isBootstrappedSuperAdmin() ||
-          (
-            isVerifiedEmail() &&
-            exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-            incoming().role == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role
-          )
+          (isAuthorizedAdminEmail() && incoming().role == 'super_admin') ||
+          (!isAuthorizedAdminEmail() && incoming().role == 'student')
         ) &&
         incoming().keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'bio', 'specialization', 'suspended', 'emailVerified', 'notificationsEnabled', 'createdAt', 'updatedAt']);
       allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
@@ -292,26 +278,47 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'bio', 'specialization', 'emailVerified', 'notificationsEnabled', 'updatedAt'])
         ) ||
         (
+          // Allow automatic revocation ONLY (downgrading stale non-student role back to student)
+          isOwner(userId) &&
+          !isAuthorizedAdminEmail() &&
+          existing().role != 'student' &&
+          incoming().role == 'student' &&
+          incoming().uid == existing().uid &&
+          incoming().email == existing().email &&
+          incoming().suspended == existing().suspended &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'emailVerified', 'updatedAt'])
+        ) ||
+        (
           isAdmin() &&
           incoming().uid == existing().uid &&
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time &&
-          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'suspended', 'displayName', 'updatedAt'])
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'suspended', 'displayName', 'updatedAt']) &&
+          (
+            incoming().role == existing().role ||
+            incoming().role == 'student' ||
+            (
+              existing().email is string &&
+              existing().email.lower() in [
+                '325103310057@gvpce.ac.in',
+                'dheerajchukka886@gmail.com'
+              ] &&
+              incoming().role == 'super_admin'
+            )
+          )
         )
       );
       allow delete: if isValidId(userId) && isSuperAdmin();
     }
 
-    // Authoritative RBAC Role Grants
+    // Legacy Role Grants (frozen: no third-party grants may ever be created or modified)
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
-      allow create, update: if isValidId(userId) &&
-        isSuperAdmin() &&
-        isValidAdminGrant(incoming()) &&
-        incoming().uid == userId &&
-        incoming().updatedAt == request.time;
-      allow delete: if isValidId(userId) && isSuperAdmin();
+      allow create, update: if false;
+      allow delete: if isValidId(userId) && isAdmin();
     }
 
     // Public Curriculum Catalog: Courses

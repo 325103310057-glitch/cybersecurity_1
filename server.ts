@@ -15,6 +15,13 @@ import {
   scoreExamSubmission,
   verifyChallengeAnswer,
 } from './server/scoring.ts';
+import {
+  AUTHORIZED_ADMIN_EMAILS,
+  evaluateAdminAccess,
+  isAuthorizedAdminEmailAddress,
+  isAuthorizedAdminToken,
+  resolveRoleFromToken,
+} from './server/adminAuth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -86,6 +93,21 @@ async function requireFirebaseAuth(
   }
 }
 
+async function requireAdminAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  await requireFirebaseAuth(req, res, () => {
+    const decision = evaluateAdminAccess(req.user);
+    if (!decision.allowed) {
+      res.status(decision.status).json({ error: decision.error });
+      return;
+    }
+    next();
+  });
+}
+
 const scoreSchema = z.object({
   answers: z.record(z.string().max(64), z.array(z.string().max(64)).max(10)),
 });
@@ -154,13 +176,60 @@ app.get('/api/health', (_req: Request, res: Response) => {
   });
 });
 
-// Verify Firebase ID token identity (zero IAM required)
+// Verify Firebase ID token identity and authoritative server-side role (zero IAM required)
 app.get('/api/auth/me', requireFirebaseAuth, (req: AuthenticatedRequest, res: Response) => {
+  const isAdmin = isAuthorizedAdminToken(req.user);
+  const role = resolveRoleFromToken(req.user);
   res.json({
     uid: req.user?.uid,
     email: req.user?.email || null,
     emailVerified: Boolean(req.user?.email_verified),
     name: req.user?.name || null,
+    isAdmin,
+    role,
+  });
+});
+
+// Strict Admin-Only Overview API (returns 401 unauthenticated, 403 for any non-allowlisted user)
+app.get('/api/admin/overview', requireAdminAuth, (req: AuthenticatedRequest, res: Response) => {
+  res.json({
+    authorized: true,
+    actorEmail: req.user?.email || null,
+    actorUid: req.user?.uid || null,
+    role: 'super_admin',
+    allowlistCount: AUTHORIZED_ADMIN_EMAILS.length,
+    customClaimsMode: 'verified_token_allowlist',
+    examsCount: getPublicExams().length,
+    challengesCount: getPublicChallenges().length,
+    checkedAt: new Date().toISOString(),
+  });
+});
+
+// Strict Admin-Only Security Settings API
+app.get('/api/admin/settings', requireAdminAuth, (_req: AuthenticatedRequest, res: Response) => {
+  res.json({
+    strictTwoAdminMode: true,
+    authorizedAdmins: AUTHORIZED_ADMIN_EMAILS,
+    requireVerifiedEmail: true,
+    selfPromotionBlocked: true,
+    customClaimsNote:
+      'Enforced via verified Firebase ID tokens and Firestore Security Rules. Firebase Admin SDK setCustomUserClaims() requires a user-owned Firebase project with IAM enabled.',
+  });
+});
+
+// Strict Admin-Only Role Reconciliation Guidance Endpoint
+app.post('/api/admin/users/reconcile', requireAdminAuth, (req: AuthenticatedRequest, res: Response) => {
+  const candidateEmails: string[] = Array.isArray(req.body?.emails)
+    ? req.body.emails.filter((e: unknown): e is string => typeof e === 'string').slice(0, 500)
+    : [];
+  const decisions = candidateEmails.map((email: string) => ({
+    email,
+    expectedRole: isAuthorizedAdminEmailAddress(email) ? 'super_admin' : 'student',
+  }));
+  res.json({
+    actorEmail: req.user?.email || null,
+    authorizedAdminCount: AUTHORIZED_ADMIN_EMAILS.length,
+    decisions,
   });
 });
 
@@ -273,10 +342,10 @@ const youtubeIdSchema = z.object({
   videoId: z.string().regex(/^[a-zA-Z0-9_-]{11}$/),
 });
 
-// SSRF-safe YouTube oEmbed verification (strictly pinned to youtube.com/oembed)
+// SSRF-safe YouTube oEmbed verification (Admin-only, strictly pinned to youtube.com/oembed)
 app.post(
   '/api/youtube/oembed',
-  requireFirebaseAuth,
+  requireAdminAuth,
   async (req: AuthenticatedRequest, res: Response) => {
     const parsed = youtubeIdSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -306,6 +375,7 @@ app.post(
       res.json({
         videoId: parsed.data.videoId,
         available: true,
+        verified: true,
         embedAllowed: true,
         title: data.title || '',
         authorName: data.author_name || '',

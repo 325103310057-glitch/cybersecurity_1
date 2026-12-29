@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/security.test.ts tests/scoring.test.ts"
+    "test": "tsx --test tests/security.test.ts tests/scoring.test.ts tests/adminAuth.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

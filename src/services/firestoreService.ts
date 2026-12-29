@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import {
   db,
+  getAuthBearerHeader,
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
@@ -710,37 +711,76 @@ export async function fetchAdminOverview(): Promise<{
   }
 }
 
-export async function adminUpdateUserRole(
+export async function adminRevokeNonAdminRole(
   targetUid: string,
-  newRole: UserProfile['role'],
   actorUid: string,
   actorEmail: string
 ): Promise<void> {
   try {
     await updateDoc(doc(db, 'users', targetUid), {
-      role: newRole,
+      role: 'student',
       updatedAt: serverTimestamp(),
     });
-    if (newRole === 'student') {
-      await deleteDoc(doc(db, 'admins', targetUid)).catch(() => {});
-    } else {
-      await setDoc(doc(db, 'admins', targetUid), {
-        uid: targetUid,
-        role: newRole,
-        grantedBy: actorUid,
-        updatedAt: serverTimestamp(),
-      });
-    }
+    await deleteDoc(doc(db, 'admins', targetUid)).catch(() => {});
     await writeAuditLog(
       actorUid,
       actorEmail,
-      'user_role_change',
+      'user_role_revoked',
       targetUid,
-      `Assigned role ${newRole}`
+      'Reconciled non-allowlisted account to student'
     );
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `users/${targetUid}`);
   }
+}
+
+export async function adminReconcileUsers(
+  users: UserProfile[],
+  actorUid: string,
+  actorEmail: string
+): Promise<{ checked: number; revokedCount: number; authorizedCount: number }> {
+  const headers = await getAuthBearerHeader();
+  const res = await fetch('/api/admin/users/reconcile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify({ emails: users.map((u) => u.email || '') }),
+  });
+  if (!res.ok) {
+    throw new Error('Administrator authorization failed during role reconciliation.');
+  }
+  const data = (await res.json()) as {
+    decisions?: Array<{ email: string; expectedRole: 'super_admin' | 'student' }>;
+  };
+  const expectedByEmail = new Map<string, 'super_admin' | 'student'>();
+  (data.decisions || []).forEach((d) => {
+    expectedByEmail.set(d.email.trim().toLowerCase(), d.expectedRole);
+  });
+
+  let revokedCount = 0;
+  let authorizedCount = 0;
+
+  for (const u of users) {
+    const emailKey = (u.email || '').trim().toLowerCase();
+    const expected = expectedByEmail.get(emailKey) || 'student';
+    if (expected === 'super_admin') {
+      authorizedCount += 1;
+      if (u.role !== 'super_admin') {
+        await updateDoc(doc(db, 'users', u.uid), {
+          role: 'super_admin',
+          updatedAt: serverTimestamp(),
+        }).catch(() => {});
+      }
+    } else if (u.role !== 'student') {
+      await adminRevokeNonAdminRole(u.uid, actorUid, actorEmail);
+      revokedCount += 1;
+    }
+  }
+
+  return {
+    checked: users.length,
+    revokedCount,
+    authorizedCount,
+  };
 }
 
 export async function adminToggleUserSuspend(

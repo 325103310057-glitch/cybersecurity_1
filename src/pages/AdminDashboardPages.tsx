@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CheckCircle2, RefreshCw, Trash2, Tv, Users } from 'lucide-react';
+import { CheckCircle2, Lock, RefreshCw, Shield, ShieldCheck, Trash2, Tv, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getAuthBearerHeader } from '../lib/firebase';
 import { COURSES } from '../data/catalog';
@@ -12,8 +13,8 @@ import {
   getYouTubeThumbnailUrl,
 } from '../data/videos';
 import {
+  adminReconcileUsers,
   adminToggleUserSuspend,
-  adminUpdateUserRole,
   deleteYouTubeChannel,
   deleteYouTubeVideo,
   fetchAdminOverview,
@@ -32,6 +33,7 @@ import type {
 } from '../../shared/types';
 
 export function AdminOverviewPage() {
+  const navigate = useNavigate();
   const [data, setData] = useState<{
     users: UserProfile[];
     enrollmentsCount: number;
@@ -43,12 +45,41 @@ export function AdminOverviewPage() {
     examResultsCount: 0,
     certificatesCount: 0,
   });
+  const [serverStatus, setServerStatus] = useState<{
+    allowlistCount: number;
+    verified: boolean;
+    error?: string;
+  } | null>(null);
 
   useEffect(() => {
+    void (async () => {
+      try {
+        const headers = await getAuthBearerHeader();
+        const res = await fetch('/api/admin/overview', { headers });
+        if (res.status === 401 || res.status === 403) {
+          setServerStatus({
+            allowlistCount: 2,
+            verified: false,
+            error: 'Access denied by server authorization.',
+          });
+          navigate('/dashboard', { replace: true });
+          return;
+        }
+        if (res.ok) {
+          const json = (await res.json()) as { allowlistCount?: number; authorized?: boolean };
+          setServerStatus({
+            allowlistCount: json.allowlistCount ?? 2,
+            verified: Boolean(json.authorized),
+          });
+        }
+      } catch {
+        setServerStatus({ allowlistCount: 2, verified: false });
+      }
+    })();
     void fetchAdminOverview()
       .then((res) => setData(res))
       .catch(() => {});
-  }, []);
+  }, [navigate]);
 
   const chartData = [
     { name: 'Users', count: data.users.length },
@@ -60,12 +91,20 @@ export function AdminOverviewPage() {
 
   return (
     <div className="space-y-10">
-      <div className="space-y-2">
-        <p className="text-xs tracking-[0.2em] text-[#C7A875]">Control Center</p>
-        <h1 className="font-display text-4xl text-[#F2EBDD]">Platform Overview</h1>
-        <p className="text-sm text-[#B8B0A3]">
-          Real-time totals aggregated directly from Cloud Firestore.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <p className="text-xs tracking-[0.2em] text-[#C7A875]">Control Center</p>
+          <h1 className="font-display text-4xl text-[#F2EBDD]">Platform Overview</h1>
+          <p className="text-sm text-[#B8B0A3]">
+            Real-time totals aggregated directly from Cloud Firestore.
+          </p>
+        </div>
+        {serverStatus?.verified && (
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#C7A875]/45 bg-[#141312] text-xs text-[#C7A875]">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Two-Account Authorization Active ({serverStatus.allowlistCount} verified admins)</span>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-l hairline-border">
@@ -120,10 +159,11 @@ export function AdminOverviewPage() {
 }
 
 export function AdminUsersPage() {
-  const { user, isSuperAdmin } = useAuth();
+  const { user } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [search, setSearch] = useState('');
   const [msg, setMsg] = useState('');
+  const [reconciling, setReconciling] = useState(false);
 
   const reload = () => {
     void fetchAdminOverview()
@@ -131,6 +171,23 @@ export function AdminUsersPage() {
       .catch(() => {});
   };
   useEffect(reload, []);
+
+  const handleReconcile = async () => {
+    if (!user) return;
+    setReconciling(true);
+    setMsg('');
+    try {
+      const result = await adminReconcileUsers(users, user.uid, user.email || '');
+      setMsg(
+        `Checked ${result.checked} accounts: ${result.authorizedCount} authorized administrator(s), ${result.revokedCount} stale privilege(s) reverted to Student.`
+      );
+      reload();
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : 'Unable to reconcile roles.');
+    } finally {
+      setReconciling(false);
+    }
+  };
 
   const filtered = users.filter((u) => {
     const q = search.trim().toLowerCase();
@@ -144,16 +201,36 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-4xl text-[#F2EBDD]">User Management</h1>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search users..."
-          className="px-4 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
-        />
+        <div className="space-y-1">
+          <h1 className="font-display text-4xl text-[#F2EBDD]">User Management</h1>
+          <p className="text-xs text-[#B8B0A3]">
+            Roles are strictly governed by the verified two-account server policy and cannot be escalated manually.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={reconciling || users.length === 0}
+            onClick={() => void handleReconcile()}
+            className="inline-flex items-center gap-2 px-4 py-2 border border-[#C7A875] text-[#C7A875] text-xs hover:bg-[#C7A875]/10 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} />
+            <span>Reconcile Roles</span>
+          </button>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search users..."
+            className="px-4 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
+          />
+        </div>
       </div>
-      {msg && <p className="text-xs text-[#C7A875]">{msg}</p>}
+      {msg && (
+        <p className="text-xs text-[#C7A875]" role="status">
+          {msg}
+        </p>
+      )}
       <div className="overflow-x-auto border hairline-border bg-[#141312]">
         <table className="w-full text-sm">
           <thead>
@@ -165,58 +242,47 @@ export function AdminUsersPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F2EBDD]/10">
-            {filtered.map((u) => (
-              <tr key={u.uid}>
-                <td className="py-3.5 px-5 text-[#F2EBDD]">{u.displayName}</td>
-                <td className="py-3.5 px-5 text-xs text-[#B8B0A3]">{u.email}</td>
-                <td className="py-3.5 px-5">
-                  {isSuperAdmin ? (
-                    <select
-                      value={u.role}
-                      onChange={async (e) => {
+            {filtered.map((u) => {
+              const isPrivileged = u.role === 'super_admin' || u.role === 'admin' || u.role === 'instructor';
+              return (
+                <tr key={u.uid}>
+                  <td className="py-3.5 px-5 text-[#F2EBDD]">{u.displayName}</td>
+                  <td className="py-3.5 px-5 text-xs text-[#B8B0A3]">{u.email}</td>
+                  <td className="py-3.5 px-5">
+                    {u.role === 'super_admin' ? (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-[#C7A875]/60 text-[#C7A875]">
+                        <Shield className="w-3 h-3" />
+                        Administrator
+                      </span>
+                    ) : isPrivileged ? (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-amber-500/50 text-amber-300">
+                        Legacy ({u.role}) — Reconcile
+                      </span>
+                    ) : (
+                      <span className="text-xs text-[#B8B0A3]">Student</span>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-5 text-right">
+                    <button
+                      type="button"
+                      onClick={async () => {
                         if (!user) return;
-                        await adminUpdateUserRole(
+                        await adminToggleUserSuspend(
                           u.uid,
-                          e.target.value as UserProfile['role'],
+                          !u.suspended,
                           user.uid,
                           user.email || ''
                         );
-                        setMsg(`Updated role for ${u.displayName}.`);
                         reload();
                       }}
-                      className="bg-[#191817] border hairline-border px-2.5 py-1 text-xs text-[#F2EBDD]"
+                      className="text-xs text-[#B8B0A3] hover:text-[#C7A875] cursor-pointer"
                     >
-                      <option value="student">student</option>
-                      <option value="instructor">instructor</option>
-                      <option value="admin">admin</option>
-                      <option value="super_admin">super_admin</option>
-                    </select>
-                  ) : (
-                    <span className="text-xs text-[#C7A875] capitalize">
-                      {u.role.replace('_', ' ')}
-                    </span>
-                  )}
-                </td>
-                <td className="py-3.5 px-5 text-right">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!user) return;
-                      await adminToggleUserSuspend(
-                        u.uid,
-                        !u.suspended,
-                        user.uid,
-                        user.email || ''
-                      );
-                      reload();
-                    }}
-                    className="text-xs text-[#B8B0A3] hover:text-[#C7A875] cursor-pointer"
-                  >
-                    {u.suspended ? 'Reactivate' : 'Suspend'}
-                  </button>
-                </td>
-              </tr>
-            ))}
+                      {u.suspended ? 'Reactivate' : 'Suspend'}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -290,7 +356,7 @@ export function AdminYouTubePage() {
         body: JSON.stringify({ videoId: id }),
       });
       const data = await res.json();
-      if (data?.verified) {
+      if (data?.available || data?.verified) {
         setVideoTitle(data.title || '');
         setVideoChannelName(data.authorName || '');
         setVideoEmbedAllowed(Boolean(data.embedAllowed));
@@ -802,6 +868,111 @@ export function AdminAuditPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function AdminSettingsPage() {
+  const navigate = useNavigate();
+  const [settings, setSettings] = useState<{
+    strictTwoAdminMode: boolean;
+    authorizedAdmins: string[];
+    requireVerifiedEmail: boolean;
+    selfPromotionBlocked: boolean;
+    customClaimsNote: string;
+  } | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const headers = await getAuthBearerHeader();
+        const res = await fetch('/api/admin/settings', { headers });
+        if (res.status === 401 || res.status === 403) {
+          navigate('/dashboard', { replace: true });
+          return;
+        }
+        if (!res.ok) {
+          setError('Unable to load server security posture.');
+          return;
+        }
+        const json = await res.json();
+        setSettings(json);
+      } catch {
+        setError('Unable to reach server security endpoint.');
+      }
+    })();
+  }, [navigate]);
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <p className="text-xs tracking-[0.2em] text-[#C7A875]">Access Governance</p>
+        <h1 className="font-display text-4xl text-[#F2EBDD]">Security Settings</h1>
+        <p className="text-sm text-[#B8B0A3]">
+          Live authorization posture retrieved from the authenticated backend policy service.
+        </p>
+      </div>
+
+      {error && (
+        <div className="p-4 border border-red-400/40 bg-[#141312] text-xs text-red-300">
+          {error}
+        </div>
+      )}
+
+      {settings && (
+        <div className="space-y-6">
+          <div className="border hairline-border bg-[#141312] p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-[#C7A875]">
+              <Lock className="w-4 h-4" />
+              <h2 className="text-sm font-medium">Authorized Administrator Accounts</h2>
+            </div>
+            <p className="text-xs text-[#B8B0A3]">
+              Only these verified Google accounts are permitted to access administrative routes, APIs, and privileged Firestore operations. Matching is case-insensitive and enforced server-side.
+            </p>
+            <ul className="divide-y divide-[#F2EBDD]/10 border hairline-border">
+              {settings.authorizedAdmins.map((email) => (
+                <li
+                  key={email}
+                  className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
+                >
+                  <span className="font-mono text-[#F2EBDD]">{email}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-[#C7A875]/60 text-[#C7A875]">
+                    <Shield className="w-3 h-3" />
+                    Authorized Admin
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l hairline-border">
+            <div className="p-5 border-r border-b hairline-border bg-[#141312] space-y-1">
+              <p className="text-xs text-[#B8B0A3]">Strict Two-Admin Mode</p>
+              <p className="text-sm font-medium text-[#C7A875]">
+                {settings.strictTwoAdminMode ? 'Enforced' : 'Inactive'}
+              </p>
+            </div>
+            <div className="p-5 border-r border-b hairline-border bg-[#141312] space-y-1">
+              <p className="text-xs text-[#B8B0A3]">Verified Email Required</p>
+              <p className="text-sm font-medium text-[#C7A875]">
+                {settings.requireVerifiedEmail ? 'Required' : 'Optional'}
+              </p>
+            </div>
+            <div className="p-5 border-r border-b hairline-border bg-[#141312] space-y-1">
+              <p className="text-xs text-[#B8B0A3]">Self-Promotion &amp; Legacy Grants</p>
+              <p className="text-sm font-medium text-[#C7A875]">
+                {settings.selfPromotionBlocked ? 'Blocked' : 'Permitted'}
+              </p>
+            </div>
+          </div>
+
+          <div className="border hairline-border bg-[#141312] p-5 text-xs text-[#B8B0A3] leading-relaxed">
+            <span className="text-[#F2EBDD] font-medium">Enforcement Architecture: </span>
+            {settings.customClaimsNote}
+          </div>
         </div>
       )}
     </div>

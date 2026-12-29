@@ -10,7 +10,7 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { doc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
 import {
   auth,
   db,
@@ -46,8 +46,6 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const BOOTSTRAP_SUPER_ADMIN_EMAIL = '325103310057@gvpce.ac.in';
 
 export function formatAuthError(error: unknown): string {
   const code =
@@ -94,25 +92,33 @@ export function formatAuthError(error: unknown): string {
   }
 }
 
-async function resolveAuthoritativeRole(fbUser: User): Promise<UserRole> {
-  if (
-    fbUser.emailVerified &&
-    fbUser.email?.toLowerCase() === BOOTSTRAP_SUPER_ADMIN_EMAIL
-  ) {
-    return 'super_admin';
-  }
+interface ServerRoleResult {
+  role: 'super_admin' | 'student';
+  verified: boolean;
+}
+
+async function fetchServerAuthRole(fbUser: User): Promise<ServerRoleResult> {
   try {
-    const grantSnap = await getDoc(doc(db, 'admins', fbUser.uid));
-    if (grantSnap.exists()) {
-      const r = grantSnap.data().role;
-      if (r === 'super_admin' || r === 'admin' || r === 'instructor') {
-        return r;
-      }
+    const idToken = await fbUser.getIdToken();
+    const res = await fetch('/api/auth/me', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+    });
+    if (!res.ok) {
+      return { role: 'student', verified: false };
     }
+    const data = (await res.json()) as { isAdmin?: boolean; role?: string };
+    const isServerAdmin = data?.isAdmin === true && data?.role === 'super_admin';
+    return {
+      role: isServerAdmin ? 'super_admin' : 'student',
+      verified: true,
+    };
   } catch {
-    // Non-admins may not have an admins doc; default to student safely
+    // Fail closed to student when server verification cannot be reached
+    return { role: 'student', verified: false };
   }
-  return 'student';
 }
 
 const inFlightProfileSyncs = new Map<string, Promise<UserProfile>>();
@@ -139,7 +145,8 @@ async function syncUserProfile(fbUser: User, explicitName?: string): Promise<Use
     }
 
     const userRef = doc(db, 'users', fbUser.uid);
-    const authoritativeRole = await resolveAuthoritativeRole(fbUser);
+    const serverRole = await fetchServerAuthRole(fbUser);
+    const authoritativeRole: UserRole = serverRole.role;
 
     try {
       const result = await runTransaction(db, async (tx) => {
@@ -174,27 +181,47 @@ async function syncUserProfile(fbUser: User, explicitName?: string): Promise<Use
         }
 
         const data = existingSnap.data() as UserProfile;
-        const effectiveRole: UserRole =
-          authoritativeRole !== 'student' ? authoritativeRole : data.role || 'student';
-
-        // Only update emailVerified if the existing profile already matches the schema
-        if (
-          data.emailVerified !== Boolean(fbUser.emailVerified) &&
+        const canMutateSchema =
           typeof data.uid === 'string' &&
           data.createdAt !== undefined &&
           typeof data.suspended === 'boolean' &&
-          typeof data.role === 'string'
-        ) {
-          tx.update(userRef, {
-            emailVerified: Boolean(fbUser.emailVerified),
-            updatedAt: serverTimestamp(),
-          });
+          typeof data.role === 'string';
+
+        if (canMutateSchema) {
+          // Automatically downgrade stale privileged roles outside the server allowlist
+          if (
+            serverRole.verified &&
+            authoritativeRole === 'student' &&
+            data.role !== 'student'
+          ) {
+            tx.update(userRef, {
+              role: 'student',
+              emailVerified: Boolean(fbUser.emailVerified),
+              updatedAt: serverTimestamp(),
+            });
+          } else if (
+            serverRole.verified &&
+            authoritativeRole === 'super_admin' &&
+            data.role !== 'super_admin'
+          ) {
+            // Ensure authorized administrator profile reflects super_admin role
+            tx.update(userRef, {
+              role: 'super_admin',
+              updatedAt: serverTimestamp(),
+            });
+          } else if (data.emailVerified !== Boolean(fbUser.emailVerified)) {
+            tx.update(userRef, {
+              emailVerified: Boolean(fbUser.emailVerified),
+              updatedAt: serverTimestamp(),
+            });
+          }
         }
 
         return {
           ...data,
           uid: fbUser.uid,
-          role: effectiveRole,
+          // Strictly enforce server-verified role (fail closed to student)
+          role: authoritativeRole,
           emailVerified: Boolean(fbUser.emailVerified),
         };
       });
@@ -231,11 +258,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Learner',
             email: fbUser.email || '',
             photoURL: fbUser.photoURL || '',
-            role:
-              fbUser.emailVerified &&
-              fbUser.email?.toLowerCase() === BOOTSTRAP_SUPER_ADMIN_EMAIL
-                ? 'super_admin'
-                : 'student',
+            role: 'student',
             suspended: false,
             emailVerified: fbUser.emailVerified,
           });
@@ -351,11 +374,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const role: UserRole = profile?.role || 'student';
+  const role: UserRole = profile?.role === 'super_admin' ? 'super_admin' : 'student';
   const isSuperAdmin = role === 'super_admin';
-  const isAdmin = role === 'admin' || role === 'super_admin';
-  const isInstructorOrAdmin =
-    role === 'instructor' || role === 'admin' || role === 'super_admin';
+  const isAdmin = role === 'super_admin';
+  const isInstructorOrAdmin = role === 'super_admin';
 
   return (
     <AuthContext.Provider

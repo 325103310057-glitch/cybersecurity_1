@@ -83,7 +83,9 @@ test('VERIFIED_YOUTUBE_VIDEOS contain only valid 11-character YouTube IDs and co
 
 test('users/{uid} rules enforce owner-only creation, protect privileged fields, and guard null resource gets', () => {
   const rules = fs.readFileSync('firestore.rules', 'utf8');
-  assert.match(rules, /request\.auth\.token\.email\.lower\(\) == '325103310057@gvpce\.ac\.in'/);
+  assert.match(rules, /'325103310057@gvpce\.ac\.in'/);
+  assert.match(rules, /'dheerajchukka886@gmail\.com'/);
+  assert.match(rules, /request\.auth\.token\.email\.lower\(\) in \[/);
   assert.match(rules, /incoming\(\)\.uid == request\.auth\.uid/);
   assert.match(rules, /incoming\(\)\.role == existing\(\)\.role/);
   assert.match(rules, /incoming\(\)\.suspended == existing\(\)\.suspended/);
