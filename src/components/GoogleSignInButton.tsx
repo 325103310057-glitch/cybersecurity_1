@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { formatAuthError, useAuth } from '../contexts/AuthContext';
 
 interface GoogleSignInButtonProps {
-  onSuccess: () => void;
+  onSuccess: (profile: import('../../shared/types').UserProfile) => void;
   onError: (msg: string) => void;
   label?: string;
 }
@@ -19,8 +19,8 @@ export function GoogleSignInButton({
     setBusy(true);
     onError('');
     try {
-      await signInWithGoogle();
-      onSuccess();
+      const profile = await signInWithGoogle();
+      onSuccess(profile);
     } catch (err) {
       onError(formatAuthError(err));
     } finally {

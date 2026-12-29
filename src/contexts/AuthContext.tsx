@@ -10,10 +10,11 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
 import {
   auth,
   db,
+  formatFirestoreError,
   googleProvider,
   handleFirestoreError,
   OperationType,
@@ -79,6 +80,14 @@ export function formatAuthError(error: unknown): string {
       return 'Too many attempts. Please wait a moment before trying again.';
     default:
       if (error instanceof Error && error.message) {
+        if (
+          error.message.includes('FirestoreError') ||
+          error.message.includes('permission') ||
+          error.message.includes('operationType') ||
+          error.message.includes('Missing or insufficient permissions')
+        ) {
+          return formatFirestoreError(error);
+        }
         return error.message;
       }
       return 'Authentication could not be completed. Please try again.';
@@ -106,60 +115,100 @@ async function resolveAuthoritativeRole(fbUser: User): Promise<UserRole> {
   return 'student';
 }
 
+const inFlightProfileSyncs = new Map<string, Promise<UserProfile>>();
+
+function sanitizePhotoUrl(rawUrl: string | null | undefined): string {
+  if (!rawUrl) return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed.startsWith('https://')) return '';
+  return trimmed.slice(0, 512);
+}
+
 async function syncUserProfile(fbUser: User, explicitName?: string): Promise<UserProfile> {
-  const userRef = doc(db, 'users', fbUser.uid);
-  const authoritativeRole = await resolveAuthoritativeRole(fbUser);
-
-  try {
-    const existingSnap = await getDoc(userRef);
-    if (!existingSnap.exists()) {
-      const displayName = (
-        explicitName ||
-        fbUser.displayName ||
-        fbUser.email?.split('@')[0] ||
-        'OBSIDIAN Learner'
-      )
-        .trim()
-        .slice(0, 120);
-
-      const newProfile: UserProfile = {
-        uid: fbUser.uid,
-        displayName,
-        email: (fbUser.email || 'user@obsidian.local').slice(0, 254),
-        photoURL: fbUser.photoURL || '',
-        role: authoritativeRole,
-        bio: '',
-        specialization: 'Foundations Track',
-        suspended: false,
-        emailVerified: fbUser.emailVerified,
-        notificationsEnabled: true,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      };
-      await setDoc(userRef, newProfile);
-      return { ...newProfile, role: authoritativeRole };
-    }
-
-    const data = existingSnap.data() as UserProfile;
-    const effectiveRole: UserRole =
-      authoritativeRole !== 'student' ? authoritativeRole : data.role || 'student';
-
-    if (data.emailVerified !== fbUser.emailVerified) {
-      await updateDoc(userRef, {
-        emailVerified: fbUser.emailVerified,
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    return {
-      ...data,
-      uid: fbUser.uid,
-      role: effectiveRole,
-      emailVerified: fbUser.emailVerified,
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `users/${fbUser.uid}`);
+  const existingPromise = inFlightProfileSyncs.get(fbUser.uid);
+  if (existingPromise) {
+    return existingPromise;
   }
+
+  const syncTask = (async (): Promise<UserProfile> => {
+    // Ensure fresh ID token & claims (including email_verified) are ready before Firestore write
+    try {
+      await fbUser.getIdToken();
+    } catch {
+      // Proceed with existing token if refresh is temporarily unavailable
+    }
+
+    const userRef = doc(db, 'users', fbUser.uid);
+    const authoritativeRole = await resolveAuthoritativeRole(fbUser);
+
+    try {
+      const result = await runTransaction(db, async (tx) => {
+        const existingSnap = await tx.get(userRef);
+
+        if (!existingSnap.exists()) {
+          const displayName = (
+            explicitName ||
+            fbUser.displayName ||
+            fbUser.email?.split('@')[0] ||
+            'OBSIDIAN Learner'
+          )
+            .trim()
+            .slice(0, 120);
+
+          const newProfile: UserProfile = {
+            uid: fbUser.uid,
+            displayName,
+            email: (fbUser.email || 'user@obsidian.local').trim().slice(0, 254),
+            photoURL: sanitizePhotoUrl(fbUser.photoURL),
+            role: authoritativeRole,
+            bio: '',
+            specialization: 'Foundations Track',
+            suspended: false,
+            emailVerified: Boolean(fbUser.emailVerified),
+            notificationsEnabled: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+          tx.set(userRef, newProfile);
+          return newProfile;
+        }
+
+        const data = existingSnap.data() as UserProfile;
+        const effectiveRole: UserRole =
+          authoritativeRole !== 'student' ? authoritativeRole : data.role || 'student';
+
+        // Only update emailVerified if the existing profile already matches the schema
+        if (
+          data.emailVerified !== Boolean(fbUser.emailVerified) &&
+          typeof data.uid === 'string' &&
+          data.createdAt !== undefined &&
+          typeof data.suspended === 'boolean' &&
+          typeof data.role === 'string'
+        ) {
+          tx.update(userRef, {
+            emailVerified: Boolean(fbUser.emailVerified),
+            updatedAt: serverTimestamp(),
+          });
+        }
+
+        return {
+          ...data,
+          uid: fbUser.uid,
+          role: effectiveRole,
+          emailVerified: Boolean(fbUser.emailVerified),
+        };
+      });
+
+      return result;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `users/${fbUser.uid}`);
+    }
+  })().finally(() => {
+    inFlightProfileSyncs.delete(fbUser.uid);
+  });
+
+  inFlightProfileSyncs.set(fbUser.uid, syncTask);
+  return syncTask;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -272,7 +321,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         updatedAt: serverTimestamp(),
       };
       if (updates.displayName !== undefined) {
-        cleanUpdates.displayName = updates.displayName.trim().slice(0, 120);
+        const cleanName = updates.displayName.trim().slice(0, 120);
+        if (!cleanName) {
+          throw new Error('Display name cannot be empty.');
+        }
+        cleanUpdates.displayName = cleanName;
       }
       if (updates.bio !== undefined) {
         cleanUpdates.bio = updates.bio.trim().slice(0, 500);

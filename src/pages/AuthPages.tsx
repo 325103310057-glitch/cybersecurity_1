@@ -82,7 +82,13 @@ export function LoginPage() {
     >
       <div className="space-y-5">
         <GoogleSignInButton
-          onSuccess={() => navigate('/dashboard')}
+          onSuccess={(profile) =>
+            navigate(
+              profile.role === 'admin' || profile.role === 'super_admin'
+                ? '/admin'
+                : '/dashboard'
+            )
+          }
           onError={(msg) => setError(msg)}
         />
 
@@ -207,7 +213,13 @@ export function RegisterPage() {
       <div className="space-y-5">
         <GoogleSignInButton
           label="Sign up with Google"
-          onSuccess={() => navigate('/dashboard')}
+          onSuccess={(profile) =>
+            navigate(
+              profile.role === 'admin' || profile.role === 'super_admin'
+                ? '/admin'
+                : '/dashboard'
+            )
+          }
           onError={(msg) => setError(msg)}
         />
 

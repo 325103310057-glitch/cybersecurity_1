@@ -35,7 +35,9 @@ service cloud.firestore {
     }
 
     function isBootstrappedSuperAdmin() {
-      return isVerifiedEmail() && request.auth.token.email == '325103310057@gvpce.ac.in';
+      return isVerifiedEmail() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == '325103310057@gvpce.ac.in';
     }
 
     function isAdmin() {
@@ -264,10 +266,19 @@ service cloud.firestore {
         isOwner(userId) &&
         isValidUserProfile(incoming()) &&
         incoming().uid == request.auth.uid &&
+        (!(request.auth.token.email is string) || incoming().email.lower() == request.auth.token.email.lower()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
         incoming().suspended == false &&
-        (incoming().role == 'student' || isBootstrappedSuperAdmin()) &&
+        (
+          incoming().role == 'student' ||
+          isBootstrappedSuperAdmin() ||
+          (
+            isVerifiedEmail() &&
+            exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+            incoming().role == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role
+          )
+        ) &&
         incoming().keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'bio', 'specialization', 'suspended', 'emailVerified', 'notificationsEnabled', 'createdAt', 'updatedAt']);
       allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
         (
@@ -315,7 +326,7 @@ service cloud.firestore {
 
     // Student Course Enrollments
     match /enrollments/{enrollmentId} {
-      allow get: if isValidId(enrollmentId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(enrollmentId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(enrollmentId) &&
         isSignedIn() &&
@@ -338,7 +349,7 @@ service cloud.firestore {
 
     // Lesson Progress & Private Notes
     match /lessonProgress/{progressId} {
-      allow get: if isValidId(progressId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(progressId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(progressId) &&
         isSignedIn() &&
@@ -360,7 +371,7 @@ service cloud.firestore {
 
     // Bookmarks
     match /bookmarks/{bookmarkId} {
-      allow get: if isValidId(bookmarkId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(bookmarkId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(bookmarkId) &&
         isSignedIn() &&
@@ -373,7 +384,7 @@ service cloud.firestore {
 
     // Lab Progress
     match /labProgress/{progressId} {
-      allow get: if isValidId(progressId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(progressId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(progressId) &&
         isSignedIn() &&
@@ -392,7 +403,7 @@ service cloud.firestore {
 
     // Challenge Submissions
     match /challengeSubmissions/{submissionId} {
-      allow get: if isValidId(submissionId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(submissionId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(submissionId) &&
         isSignedIn() &&
@@ -403,7 +414,7 @@ service cloud.firestore {
 
     // Examination Results (immutable once recorded)
     match /examResults/{resultId} {
-      allow get: if isValidId(resultId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(resultId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(resultId) &&
         isSignedIn() &&
@@ -450,7 +461,7 @@ service cloud.firestore {
 
     // Video Watch Progress / Continue Watching (strictly scoped to owner or Admin)
     match /videoProgress/{progressId} {
-      allow get: if isValidId(progressId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(progressId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(progressId) &&
         isSignedIn() &&
@@ -470,7 +481,7 @@ service cloud.firestore {
 
     // User Notifications
     match /notifications/{notificationId} {
-      allow get: if isValidId(notificationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(notificationId) && isSignedIn() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create: if isValidId(notificationId) &&
         isSignedIn() &&

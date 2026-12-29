@@ -78,6 +78,37 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+export function formatFirestoreError(error: unknown): string {
+  const raw =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : '';
+
+  let message = raw;
+  try {
+    const parsed = JSON.parse(raw) as Partial<FirestoreErrorInfo>;
+    if (parsed && typeof parsed.error === 'string') {
+      message = parsed.error;
+    }
+  } catch {
+    // Plain error message
+  }
+
+  const lower = message.toLowerCase();
+  if (lower.includes('permission') || lower.includes('permission-denied')) {
+    return 'Your profile could not be saved due to a database permission restriction. Please sign out and sign in again, or contact the administrator if this persists.';
+  }
+  if (lower.includes('quota exceeded')) {
+    return 'The database daily usage limit has been reached. Please try again after the quota resets.';
+  }
+  if (lower.includes('offline') || lower.includes('unavailable')) {
+    return 'Unable to reach the database right now. Check your internet connection and try again.';
+  }
+  return 'Unable to save or load your account data right now. Please try again.';
+}
+
 let connectionTested = false;
 export async function testConnection(): Promise<boolean> {
   if (connectionTested) return true;

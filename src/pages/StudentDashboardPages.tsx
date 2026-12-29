@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Download, Play, Trash2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { formatFirestoreError } from '../lib/firebase';
 import { COURSES, LEARNING_PATHS } from '../data/catalog';
 import { getYouTubeThumbnailUrl } from '../data/videos';
 import { downloadCertificatePdf } from '../lib/certificatePdf';
@@ -570,6 +571,8 @@ export function StudentProfilePage() {
     profile?.notificationsEnabled ?? true
   );
   const [savedMsg, setSavedMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
@@ -581,13 +584,22 @@ export function StudentProfilePage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    await updateOwnProfile({
-      displayName,
-      bio,
-      specialization,
-      notificationsEnabled,
-    });
-    setSavedMsg('Profile preferences updated in Cloud Firestore.');
+    setSavedMsg('');
+    setErrorMsg('');
+    setSaving(true);
+    try {
+      await updateOwnProfile({
+        displayName,
+        bio,
+        specialization,
+        notificationsEnabled,
+      });
+      setSavedMsg('Profile preferences updated in Cloud Firestore.');
+    } catch (err) {
+      setErrorMsg(formatFirestoreError(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -647,14 +659,16 @@ export function StudentProfilePage() {
           />
           <span>Enable in-app course and examination notifications</span>
         </label>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <button
             type="submit"
-            className="px-6 py-2.5 bg-[#C7A875] text-[#101010] text-xs font-semibold cursor-pointer"
+            disabled={saving}
+            className="px-6 py-2.5 bg-[#C7A875] text-[#101010] text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
-            Save Profile
+            {saving ? 'Saving...' : 'Save Profile'}
           </button>
           {savedMsg && <span className="text-xs text-[#C7A875]">{savedMsg}</span>}
+          {errorMsg && <span className="text-xs text-red-300" role="alert">{errorMsg}</span>}
         </div>
       </form>
     </div>
