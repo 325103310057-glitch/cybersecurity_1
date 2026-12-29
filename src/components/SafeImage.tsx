@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Shield } from 'lucide-react';
+import { DraqenorLogo } from './DraqenorLogo';
 
 interface SafeImageProps {
   src: string;
@@ -13,12 +13,12 @@ export function SafeImage({ src, alt, className = '' }: SafeImageProps) {
   if (failed || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#191817] via-[#1f1c18] to-[#101010] text-[#C7A875]/70 ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#121B25] via-[#18212B] to-[#080C12] text-[#8BC7D8]/70 ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Shield className="w-8 h-8 mb-2 stroke-[1.25]" />
-        <span className="text-xs text-[#B8B0A3] px-4 text-center">{alt}</span>
+        <DraqenorLogo variant="symbol" theme="dark" size="md" className="mb-2 opacity-80" />
+        <span className="text-xs text-[#A9B8C5] px-4 text-center">{alt}</span>
       </div>
     );
   }

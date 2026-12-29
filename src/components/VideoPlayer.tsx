@@ -58,9 +58,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const canEmbed = video.embedAllowed && !iframeFailed;
 
   return (
-    <div className="bg-[#191817] border border-[#3E3934]/80 overflow-hidden">
+    <div className="surface-graphite border border-[#2A3946] overflow-hidden">
       {/* Aspect-locked 16:9 cinema frame */}
-      <div className="relative aspect-video w-full bg-[#101010] overflow-hidden">
+      <div className="relative aspect-video w-full bg-[#080C12] overflow-hidden">
         {canEmbed && playing ? (
           <iframe
             key={video.youtubeId}
@@ -77,52 +77,50 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             <img
               src={thumbnailUrl}
               alt={video.title}
-              className="w-full h-full object-cover opacity-75 group-hover:opacity-90 group-hover:scale-[1.015] transition-all duration-700"
+              className="w-full h-full object-cover opacity-80 group-hover:opacity-95 group-hover:scale-[1.015] transition-all duration-700"
               loading="lazy"
             />
-            {/* Editorial Obsidian scrim */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#101010] via-[#101010]/35 to-[#101010]/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080C12] via-[#080C12]/35 to-[#080C12]/15" />
 
             {canEmbed ? (
               <button
                 type="button"
                 onClick={handlePlay}
                 aria-label={`Play ${video.title}`}
-                className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7A875] focus-visible:ring-inset"
+                className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC7D8] focus-visible:ring-inset"
               >
-                <span className="w-20 h-20 rounded-full border border-[#C7A875]/80 bg-[#101010]/80 text-[#C7A875] flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:bg-[#C7A875] group-hover:text-[#101010] shadow-2xl">
+                <span className="w-20 h-20 rounded-full border border-[#8BC7D8]/70 bg-[#080C12]/70 backdrop-blur-md text-[#8BC7D8] flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:bg-[#8BC7D8] group-hover:text-[#080C12]">
                   <Play className="w-7 h-7 ml-1 fill-current" />
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.26em] text-[#F2EBDD] font-medium px-4 py-1.5 bg-[#101010]/70 border border-[#3E3934]/70">
-                  Play Lesson Inside OBSIDIAN
+                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F2F6F9] font-medium px-4 py-1.5 bg-[#080C12]/70 border border-[#2A3946]">
+                  Play Inside DRAQENOR
                 </span>
               </button>
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-                <Tv className="w-8 h-8 text-[#C7A875]" />
-                <p className="text-sm text-[#F2EBDD] max-w-md">
+                <Tv className="w-8 h-8 text-[#8BC7D8]" />
+                <p className="text-sm text-[#F2F6F9] max-w-md">
                   Embedded playback is restricted by the publisher for this title. Open it directly on the authorized YouTube page.
                 </p>
                 <a
                   href={watchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#C7A875] text-[#101010] text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-[#D4BA8D] transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold hover:bg-[#A6D7E5] transition-colors"
                 >
                   Open on YouTube <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             )}
 
-            {/* Minimal bottom-left caption */}
             <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.24em] text-[#C7A875] truncate">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5D1DA] truncate">
                   {video.channelName} · {video.category} · {video.level}
                 </p>
               </div>
               {watched && (
-                <span className="shrink-0 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[#6B9E78]">
+                <span className="shrink-0 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#64B99A]">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Watched
                 </span>
               )}
@@ -132,29 +130,29 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       </div>
 
       {/* Metadata & Action Bar */}
-      <div className="p-6 border-t border-[#292725]">
+      <div className="p-6 border-t border-[#2A3946] bg-[#121B25]">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.22em] text-[#C7A875] mb-2">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-[#8BC7D8] mb-2">
               <span>{video.channelName}</span>
-              <span className="text-[#4F4840]">·</span>
-              <span className="text-[#B8B0A3]">{video.category}</span>
-              <span className="text-[#4F4840]">·</span>
-              <span className="text-[#B8B0A3]">{video.level}</span>
+              <span className="text-[#2A3946]">·</span>
+              <span className="text-[#A9B8C5]">{video.category}</span>
+              <span className="text-[#2A3946]">·</span>
+              <span className="text-[#A9B8C5]">{video.level}</span>
               {video.verified && (
                 <>
-                  <span className="text-[#4F4840]">·</span>
-                  <span className="inline-flex items-center gap-1 text-[#6B9E78]">
-                    <ShieldCheck className="w-3 h-3" /> Verified Embed
+                  <span className="text-[#2A3946]">·</span>
+                  <span className="inline-flex items-center gap-1 text-[#64B99A]">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Verified Embed
                   </span>
                 </>
               )}
             </div>
-            <h3 className="font-serif text-xl md:text-2xl text-[#F2EBDD] leading-snug mb-2">
+            <h3 className="font-display text-xl md:text-2xl font-medium text-[#F2F6F9] leading-snug mb-2">
               {video.title}
             </h3>
             {video.description && (
-              <p className="text-sm text-[#B8B0A3] leading-relaxed max-w-3xl">
+              <p className="text-sm text-[#A9B8C5] leading-relaxed max-w-3xl">
                 {video.description}
               </p>
             )}
@@ -166,10 +164,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <button
                   type="button"
                   onClick={() => onToggleWatched(video)}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 border text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 border text-xs font-medium transition-colors cursor-pointer ${
                     watched
-                      ? 'border-[#6B9E78] text-[#6B9E78] bg-[#6B9E78]/10'
-                      : 'border-[#3E3934] text-[#F2EBDD] hover:border-[#C7A875] hover:text-[#C7A875]'
+                      ? 'border-[#64B99A] text-[#64B99A] bg-[#64B99A]/10'
+                      : 'border-[#2A3946] text-[#F2F6F9] hover:border-[#8BC7D8] hover:text-[#8BC7D8]'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -180,10 +178,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <button
                   type="button"
                   onClick={() => onToggleBookmark(video)}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 border text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 border text-xs font-medium transition-colors cursor-pointer ${
                     bookmarked
-                      ? 'border-[#C7A875] text-[#C7A875] bg-[#C7A875]/10'
-                      : 'border-[#3E3934] text-[#B8B0A3] hover:border-[#C7A875] hover:text-[#F2EBDD]'
+                      ? 'border-[#8BC7D8] text-[#8BC7D8] bg-[#8BC7D8]/10'
+                      : 'border-[#2A3946] text-[#A9B8C5] hover:border-[#8BC7D8] hover:text-[#F2F6F9]'
                   }`}
                 >
                   <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? 'fill-current' : ''}`} />
@@ -192,8 +190,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               )}
               {video.courseId && (
                 <Link
-                  to={video.lessonId ? `/courses/${video.courseId}/learn/${video.lessonId}` : `/courses/${video.courseId}`}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#292725] bg-[#101010] text-[11px] uppercase tracking-[0.16em] text-[#B8B0A3] hover:text-[#C7A875] hover:border-[#C7A875]/60 transition-colors"
+                  to={
+                    video.lessonId
+                      ? `/courses/${video.courseId}/learn/${video.lessonId}`
+                      : `/courses/${video.courseId}`
+                  }
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#2A3946] bg-[#080C12] text-xs text-[#C5D1DA] hover:text-[#8BC7D8] hover:border-[#8BC7D8]/60 transition-colors"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                   {relatedCourseTitle ? 'Open Lesson' : 'Related Course'}
@@ -203,7 +205,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 href={watchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#8E8577] hover:text-[#C7A875] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#A9B8C5] hover:text-[#8BC7D8] transition-colors"
               >
                 Source on YouTube <ExternalLink className="w-3 h-3" />
               </a>

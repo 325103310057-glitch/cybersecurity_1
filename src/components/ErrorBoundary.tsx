@@ -1,4 +1,5 @@
 import React from 'react';
+import { DraqenorLogo } from './DraqenorLogo';
 
 interface State {
   hasError: boolean;
@@ -34,15 +35,19 @@ export class ErrorBoundary extends React.Component<
         // plain string message
       }
       return (
-        <div className="min-h-screen bg-[#101010] text-[#F2EBDD] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full border border-[#F2EBDD]/15 bg-[#191817] p-8 space-y-5">
-            <h1 className="font-display text-3xl text-[#F2EBDD]">
+        <div className="min-h-screen bg-[#080C12] text-[#F2F6F9] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full border border-[#2A3946] surface-graphite p-8 space-y-5">
+            <DraqenorLogo variant="horizontal" theme="dark" showDescriptor size="sm" />
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#8BC7D8] pt-2">
+              System Notice
+            </p>
+            <h1 className="font-display text-3xl text-[#F2F6F9]">
               Session Interrupted
             </h1>
-            <p className="text-sm text-[#B8B0A3] leading-relaxed">{friendly}</p>
+            <p className="text-sm text-[#A9B8C5] leading-relaxed">{friendly}</p>
             <button
               onClick={() => window.location.assign('/')}
-              className="px-5 py-2.5 bg-[#C7A875] text-[#101010] text-sm font-semibold hover:bg-[#d8bc8b] transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-[#8BC7D8] text-[#080C12] text-sm font-semibold hover:bg-[#A6D7E5] transition-colors cursor-pointer"
             >
               Return Home
             </button>

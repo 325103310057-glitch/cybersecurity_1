@@ -1,0 +1,43 @@
+# DRAQENOR Cyber Labs — Hardened Ubuntu 24.04 LTS Student Image
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    coreutils \
+    curl \
+    dnsutils \
+    findutils \
+    grep \
+    iproute2 \
+    iputils-ping \
+    jq \
+    less \
+    nano \
+    netcat-openbsd \
+    openssl \
+    python3 \
+    python3-pip \
+    sed \
+    tar \
+    unzip \
+    vim-tiny \
+    && rm -rf /var/lib/apt/lists/*
+
+# Remove setuid/setgid escalation surfaces not needed in training labs
+RUN find / -perm /6000 -type f -exec chmod a-s {} + 2>/dev/null || true
+
+# Dedicated non-root student account (UID/GID 1000)
+RUN groupadd -g 1000 analyst || true \
+    && useradd -m -u 1000 -g 1000 -s /bin/bash analyst || true
+
+RUN echo 'export PS1="\[\033[38;2;139;199;216m\]analyst@draqenor\[\033[0m\]:\[\033[38;2;197;209;218m\]\w\[\033[0m\]\$ "' >> /home/analyst/.bashrc \
+    && echo 'export HISTFILE=/dev/null TMOUT=1800' >> /home/analyst/.bashrc \
+    && chown analyst:analyst /home/analyst/.bashrc
+
+USER analyst
+WORKDIR /home/analyst
+
+CMD ["/bin/bash", "-i"]

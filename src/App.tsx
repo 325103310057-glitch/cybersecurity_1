@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DashboardLayout, PublicLayout } from './components/Layout';
+import { DraqenorLogo } from './components/DraqenorLogo';
 import { HomePage } from './pages/HomePage';
 import { ForgotPasswordPage, LoginPage, RegisterPage } from './pages/AuthPages';
 import { CourseDetailPage, CoursesPage, LessonPlayerPage } from './pages/CoursesPages';
@@ -18,6 +19,15 @@ import {
   VerifyCertificatePage,
 } from './pages/CatalogInfoPages';
 import { ChallengesPage, LabsPage } from './pages/LabsAndChallengesPages';
+import { CyberLabsPage } from './pages/CyberLabsPage';
+import { CyberLabWorkspacePage } from './pages/CyberLabWorkspacePage';
+import { AiMentorPage } from './pages/AiMentorPage';
+import { SocCommandCentrePage } from './pages/SocCommandCentrePage';
+import { ThreatIntelPage } from './pages/ThreatIntelPage';
+import { MissionControlPage } from './pages/MissionControlPage';
+import { EcosystemHubPage } from './pages/EcosystemHubPage';
+import { CommunityPage } from './pages/CommunityPage';
+import { SkillPassportPage } from './pages/SkillPassportPage';
 import { ExamAttemptPage, ExamCentrePage } from './pages/ExamsPages';
 import {
   StudentCertificatesPage,
@@ -37,6 +47,8 @@ import {
   AdminUsersPage,
   AdminYouTubePage,
 } from './pages/AdminDashboardPages';
+import { AdminCyberLabsPage } from './pages/AdminCyberLabsPage';
+import { InstructorConsolePage } from './pages/InstructorConsolePage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,8 +60,9 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#101010] text-[#C7A875] flex items-center justify-center text-sm">
-        Verifying session...
+      <div className="min-h-screen bg-[#080C12] text-[#8BC7D8] flex flex-col items-center justify-center gap-4 font-mono text-xs tracking-[0.22em] uppercase">
+        <DraqenorLogo variant="symbol" theme="dark" size="lg" animated />
+        <span>Verifying session...</span>
       </div>
     );
   }
@@ -61,8 +74,9 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
   const { user, isAdmin, loading, authReady } = useAuth();
   if (loading || !authReady) {
     return (
-      <div className="min-h-screen bg-[#101010] text-[#C7A875] flex items-center justify-center text-sm">
-        Verifying privileges...
+      <div className="min-h-screen bg-[#080C12] text-[#8BC7D8] flex flex-col items-center justify-center gap-4 font-mono text-xs tracking-[0.22em] uppercase">
+        <DraqenorLogo variant="symbol" theme="dark" size="lg" animated />
+        <span>Verifying privileges...</span>
       </div>
     );
   }
@@ -92,6 +106,15 @@ export default function App() {
                   element={<LessonPlayerPage />}
                 />
                 <Route path="/youtube-hub" element={<YouTubeHubPage />} />
+                <Route path="/cyber-labs" element={<CyberLabsPage />} />
+                <Route path="/cyber-labs/:labId" element={<CyberLabWorkspacePage />} />
+                <Route path="/ecosystem" element={<EcosystemHubPage />} />
+                <Route path="/ai-mentor" element={<AiMentorPage />} />
+                <Route path="/soc-centre" element={<SocCommandCentrePage />} />
+                <Route path="/missions" element={<MissionControlPage />} />
+                <Route path="/threat-intel" element={<ThreatIntelPage />} />
+                <Route path="/community" element={<CommunityPage />} />
+                <Route path="/skill-passport" element={<SkillPassportPage />} />
                 <Route path="/labs" element={<LabsPage />} />
                 <Route path="/challenges" element={<ChallengesPage />} />
                 <Route path="/exams" element={<ExamCentrePage />} />
@@ -139,6 +162,8 @@ export default function App() {
                 <Route path="announcements" element={<AdminAnnouncementsPage />} />
                 <Route path="audit" element={<AdminAuditPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
+                <Route path="cyber-labs" element={<AdminCyberLabsPage />} />
+                <Route path="instructor" element={<InstructorConsolePage />} />
               </Route>
 
               {/* Fallback */}

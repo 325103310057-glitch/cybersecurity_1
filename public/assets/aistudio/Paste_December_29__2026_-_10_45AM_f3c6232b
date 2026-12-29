@@ -1,0 +1,1747 @@
+# DRAQENOR — ULTIMATE MASTER DEVELOPMENT PROMPT
+## COMPLETE CYBER INTELLIGENCE, ADVANCED TRAINING & VIRTUAL OPERATIONS ECOSYSTEM
+
+### PROJECT IDENTITY
+
+Product: DRAQENOR
+
+Official Descriptor: CYBER INTELLIGENCE ACADEMY
+
+Tagline: INTELLIGENCE IS THE FIRST LINE OF DEFENCE.
+
+Brand Personality:
+- Military intelligence.
+- Advanced cybersecurity.
+- Strategic digital defence.
+- Technical excellence.
+- Professional discipline.
+- Research-driven innovation.
+- Global cybersecurity education.
+
+Visual Identity: ARCTIC SINGULARITY.
+
+PROJECT OBJECTIVE:
+
+Transform the existing DRAQENOR website into a world-class, enterprise-grade cybersecurity education and intelligence ecosystem.
+
+The platform must combine:
+
+1. Cybersecurity education.
+2. Real Linux virtual laboratories.
+3. Networking laboratories.
+4. Ethical hacking laboratories.
+5. Advanced penetration testing training.
+6. SOC analyst training.
+7. Blue team and red team simulations.
+8. Cyber Range.
+9. Capture The Flag competitions.
+10. AI-powered learning assistance.
+11. Digital forensics.
+12. Malware analysis education.
+13. Cloud security.
+14. DevSecOps.
+15. Threat intelligence.
+16. Security research.
+17. Mission-based cybersecurity training.
+18. Professional career development.
+19. Student community.
+20. Instructor management.
+21. Certification and assessments.
+22. Advanced administrator command centre.
+
+This must become a complete practical cybersecurity ecosystem accessible from ONE website.
+
+Students must not need to navigate to external cybersecurity training websites to use the platform's internally provided learning and laboratory facilities.
+
+External information sources and permitted integrations may be used in the backend, but the student experience must remain within DRAQENOR.
+
+==================================================
+PART 1 — NON-NEGOTIABLE EXISTING WEBSITE PRESERVATION
+==================================================
+
+This is an enhancement and expansion of an existing application.
+
+DO NOT rebuild the website from scratch.
+
+Before modifying anything, inspect:
+
+- Entire project structure.
+- Frontend architecture.
+- Backend architecture.
+- Existing API routes.
+- Existing Firebase configuration.
+- Authentication implementation.
+- Existing database collections.
+- Existing admin dashboard.
+- Existing user dashboard.
+- Existing course management.
+- Existing YouTube resource integration.
+- Existing navigation.
+- Existing design system.
+- Existing deployment configuration.
+- Existing environment variables and secrets handling.
+
+Preserve all existing working features.
+
+DO NOT:
+- Delete existing components unnecessarily.
+- Change existing user authentication.
+- Break Google authentication.
+- Replace Firebase with another database.
+- Remove existing YouTube channels or learning resources.
+- Remove existing learning material.
+- Break existing routes.
+- Change existing user records.
+- Create duplicate authentication systems.
+- Introduce fake statistics.
+- Introduce static demo dashboards.
+- Use hardcoded fake laboratory outputs.
+- Make frontend-only implementations of backend features.
+- Introduce unnecessary dependencies.
+- Expose backend infrastructure publicly.
+
+Preserve the existing administrator allowlist exactly:
+
+1. 325103310057@gvpce.ac.in
+2. dheerajchukka886@gmail.com
+
+These are the only authorised administrators.
+
+Every other authenticated account must remain an ordinary student/user unless an authorised administrative role is explicitly assigned through a secure administrative process.
+
+Enforce permissions at the backend and database security-rule level, not just through frontend visibility.
+
+Existing functionality always takes priority over proposed changes if a conflict occurs.
+
+==================================================
+PART 2 — COMPLETE PLATFORM ARCHITECTURE
+==================================================
+
+Organise the product into the following major divisions.
+
+A. DRAQENOR ACADEMY
+B. DRAQENOR CYBER LABS
+C. DRAQENOR CYBER RANGE
+D. DRAQENOR SOC COMMAND CENTRE
+E. DRAQENOR AI INTELLIGENCE MENTOR
+F. DRAQENOR CTF ARENA
+G. DRAQENOR MISSION CONTROL
+H. DRAQENOR THREAT INTELLIGENCE
+I. DRAQENOR DIGITAL FORENSICS
+J. DRAQENOR CLOUD SECURITY
+K. DRAQENOR RESEARCH CENTRE
+L. DRAQENOR CAREER LAUNCHPAD
+M. DRAQENOR COMMUNITY
+N. DRAQENOR SKILL PASSPORT
+O. DRAQENOR CERTIFICATION CENTRE
+P. DRAQENOR INSTRUCTOR CONSOLE
+Q. DRAQENOR ADMINISTRATION COMMAND CENTRE
+
+Every division must have a meaningful purpose, functioning interface, proper backend integration, and an appropriate access-control model.
+
+Do not create empty navigation items.
+
+==================================================
+PART 3 — DRAQENOR ACADEMY
+==================================================
+
+Create a comprehensive cybersecurity education system.
+
+Course categories:
+
+1. Computer Fundamentals.
+2. Linux Fundamentals.
+3. Networking Fundamentals.
+4. Operating Systems.
+5. Python Programming.
+6. Bash Scripting.
+7. Cybersecurity Fundamentals.
+8. Information Security.
+9. Ethical Hacking.
+10. Penetration Testing.
+11. Web Application Security.
+12. Network Security.
+13. Cryptography.
+14. Digital Forensics.
+15. Malware Analysis.
+16. Security Operations.
+17. Threat Intelligence.
+18. Cloud Security.
+19. DevSecOps.
+20. Incident Response.
+21. Application Security.
+22. Security Engineering.
+23. Governance, Risk and Compliance.
+
+Each course must support:
+
+- Course overview.
+- Learning objectives.
+- Prerequisites.
+- Structured modules.
+- Chapters and lessons.
+- Video lessons.
+- Text lessons.
+- Reference materials.
+- Practical exercises.
+- Interactive quizzes.
+- Assignments.
+- Laboratory integration.
+- Learning progress.
+- Completion tracking.
+- Instructor feedback.
+- Course assessments.
+
+Include beginner, intermediate, advanced and expert difficulty levels.
+
+Create structured learning paths with recommended prerequisites.
+
+Students should be able to resume learning from their previous position.
+
+==================================================
+PART 4 — DRAQENOR CYBER LABS
+==================================================
+
+Build a genuine virtual laboratory platform.
+
+This is a core infrastructure component, not a visual terminal demonstration.
+
+------------------------------------------
+4.1 REAL LINUX ENVIRONMENT
+------------------------------------------
+
+Provide isolated Ubuntu Linux environments.
+
+Implement:
+
+- Real Linux command execution.
+- Browser terminal.
+- File system.
+- Directory management.
+- File editing.
+- Permissions.
+- User and group exercises.
+- Process management.
+- System administration.
+- Networking.
+- Bash scripting.
+- Package management.
+- System logs.
+- SSH training.
+- Linux security.
+- Hardening exercises.
+
+Support commands including:
+
+pwd, ls, cd, mkdir, touch, cp, mv, rm, cat, less, head, tail, find, grep, chmod, chown, umask, whoami, id, uname, ps, top, free, df, du, ip, ping, ss, dig, curl, wget, awk, sed and other appropriate Linux utilities.
+
+Support actual Bash scripts.
+
+Provide:
+- Multiple terminal tabs.
+- Command history.
+- Copy/paste.
+- Full-screen terminal.
+- Terminal resizing.
+- Session timer.
+- Environment status.
+- Restart environment.
+- Reset environment.
+- Download permitted files.
+
+Use isolated containers with strict security restrictions.
+
+------------------------------------------
+4.2 NETWORKING LAB
+------------------------------------------
+
+Create real or appropriately simulated networking exercises.
+
+Include:
+
+- IPv4.
+- IPv6.
+- Subnetting.
+- MAC addressing.
+- ARP.
+- DNS.
+- DHCP.
+- TCP.
+- UDP.
+- HTTP.
+- HTTPS.
+- Routing.
+- Switching.
+- Firewalls.
+- Network interfaces.
+- Ports and protocols.
+- Packet inspection.
+- Network troubleshooting.
+
+Provide interactive topology visualisations.
+
+Allow students to work with isolated network environments and controlled packet captures.
+
+------------------------------------------
+4.3 PYTHON SECURITY LAB
+------------------------------------------
+
+Include:
+
+- Python fundamentals.
+- File handling.
+- Regular expressions.
+- Socket programming.
+- HTTP requests.
+- Hashing.
+- Encryption concepts.
+- Log analysis.
+- File integrity monitoring.
+- Security automation.
+- Basic threat detection.
+- Reporting automation.
+
+Provide actual code execution in a sandbox.
+
+------------------------------------------
+4.4 BASH AUTOMATION LAB
+------------------------------------------
+
+Include:
+
+- Shell fundamentals.
+- Variables.
+- Conditions.
+- Loops.
+- Functions.
+- Arguments.
+- System monitoring.
+- Log processing.
+- Permission auditing.
+- Security automation.
+
+------------------------------------------
+4.5 ETHICAL HACKING LAB
+------------------------------------------
+
+Include:
+
+- Reconnaissance.
+- Information gathering.
+- Network discovery.
+- Service identification.
+- Vulnerability assessment.
+- Authentication testing.
+- Password security auditing.
+- Web application testing.
+- Security configuration analysis.
+- Reporting and remediation.
+
+Tools may include:
+
+- Nmap.
+- Wireshark.
+- OWASP ZAP.
+- OpenSSL.
+- curl.
+- Netcat.
+- Appropriate controlled password-auditing tools.
+
+Run tools only against authorised training targets and isolated environments.
+
+------------------------------------------
+4.6 WEB APPLICATION SECURITY LAB
+------------------------------------------
+
+Provide intentionally vulnerable training applications.
+
+Include:
+
+- SQL injection.
+- Cross-site scripting.
+- CSRF.
+- Broken access control.
+- Authentication weaknesses.
+- Session management.
+- Path traversal.
+- File upload security.
+- Security misconfiguration.
+- Secure coding.
+
+Every vulnerability must have:
+
+1. Explanation.
+2. Vulnerable demonstration.
+3. Practical exercise.
+4. Expected observation.
+5. Remediation.
+6. Validation.
+7. Assessment.
+
+------------------------------------------
+4.7 ADVANCED LAB CATEGORIES
+------------------------------------------
+
+Add:
+
+- Cryptography Lab.
+- Digital Forensics Lab.
+- Malware Analysis Fundamentals Lab.
+- Incident Response Lab.
+- Cloud Security Lab.
+- Container Security Lab.
+- DevSecOps Lab.
+- Active Directory Security Lab.
+- Identity and Access Management Lab.
+- Reverse Engineering Fundamentals Lab.
+
+Use controlled training samples, intentionally vulnerable environments and isolated infrastructure.
+
+==================================================
+PART 5 — DRAQENOR CYBER RANGE
+==================================================
+
+Create a professional cyber-range simulation platform.
+
+The Cyber Range must provide enterprise-style training environments.
+
+Features:
+
+- Virtual enterprise network scenarios.
+- Simulated servers.
+- Simulated endpoints.
+- Network topology.
+- Simulated user accounts.
+- Security event generation.
+- Attack scenario playback.
+- Defence exercises.
+- Red team exercises.
+- Blue team exercises.
+- Purple team collaboration.
+- Scenario objectives.
+- Performance evaluation.
+- Mission completion.
+
+Students should receive realistic scenarios.
+
+Example:
+
+SCENARIO: ENTERPRISE SERVER COMPROMISE
+
+Students must:
+
+1. Review the environment.
+2. Investigate security alerts.
+3. Examine relevant logs.
+4. Identify the simulated attack.
+5. Determine the affected assets.
+6. Contain the simulated incident.
+7. Recommend remediation.
+8. Submit an investigation report.
+
+Build scenario templates that administrators and instructors can configure.
+
+All simulated targets must remain isolated.
+
+==================================================
+PART 6 — DRAQENOR SOC COMMAND CENTRE
+==================================================
+
+Create a realistic Security Operations Centre training environment.
+
+Modules:
+
+- SIEM fundamentals.
+- Security event monitoring.
+- Log analysis.
+- Alert investigation.
+- Threat detection.
+- Incident triage.
+- Endpoint investigation.
+- Network investigation.
+- Threat hunting.
+- Incident response.
+- Security reporting.
+
+Features:
+
+- Interactive alert dashboard.
+- Synthetic log datasets.
+- Security event timelines.
+- Severity classifications.
+- Investigation workspaces.
+- Incident assignment.
+- Evidence collection.
+- Analyst notes.
+- Investigation reports.
+- Automated scenario evaluation.
+
+Provide simulated alerts and controlled datasets.
+
+Students should investigate actual structured evidence instead of answering only multiple-choice questions.
+
+Include an incident case-management system.
+
+==================================================
+PART 7 — DRAQENOR AI INTELLIGENCE MENTOR
+==================================================
+
+Integrate an AI-powered cybersecurity learning assistant.
+
+It should understand the student's:
+
+- Current course.
+- Current lesson.
+- Current laboratory.
+- Learning progress.
+- Previous challenge attempts.
+- Skill level.
+- Learning objectives.
+
+Capabilities:
+
+1. Explain Linux commands.
+2. Explain networking concepts.
+3. Explain Python and Bash scripts.
+4. Help debug code.
+5. Explain cybersecurity vulnerabilities.
+6. Explain security logs.
+7. Provide hints for laboratory exercises.
+8. Generate personalised study plans.
+9. Recommend next lessons.
+10. Review permitted lab submissions.
+11. Explain assessment mistakes.
+12. Prepare students for technical interviews.
+13. Generate practice questions.
+14. Explain security reports.
+15. Help students understand technical documentation.
+
+Learning modes:
+
+- Beginner Tutor.
+- Technical Mentor.
+- Lab Assistant.
+- Interview Coach.
+- Security Research Assistant.
+- SOC Analyst Mentor.
+
+Provide context-aware answers.
+
+IMPORTANT:
+
+The AI must not automatically reveal answers to active graded challenges.
+
+Provide progressive hints and explanations.
+
+Do not claim that AI-generated security assessments are verified when they have not been reviewed.
+
+Protect private student information and prevent access to other users' data.
+
+==================================================
+PART 8 — DRAQENOR CTF ARENA
+==================================================
+
+Build a full Capture The Flag competition system.
+
+Categories:
+
+- Linux.
+- Networking.
+- Web Security.
+- Cryptography.
+- Digital Forensics.
+- Reverse Engineering.
+- Programming.
+- OSINT.
+- Incident Investigation.
+- Security Analysis.
+
+Features:
+
+- Individual challenges.
+- Team challenges.
+- Challenge descriptions.
+- Difficulty levels.
+- Point values.
+- Hint system.
+- Flag submission.
+- Automated validation.
+- Challenge timers.
+- Leaderboards.
+- Competition schedules.
+- Team management.
+- Competition history.
+- Achievement awards.
+- Anti-cheating mechanisms.
+
+Support beginner, intermediate, advanced and expert competitions.
+
+Provide administrator challenge creation and management.
+
+Never expose flag validation secrets to the browser.
+
+==================================================
+PART 9 — DRAQENOR MISSION CONTROL
+==================================================
+
+Create the signature experience of the platform.
+
+A mission-based cybersecurity training environment.
+
+Students should receive structured intelligence and security missions.
+
+Example missions:
+
+MISSION 001 — UNAUTHORISED ACCESS INVESTIGATION
+
+MISSION 002 — LINUX SERVER SECURITY AUDIT
+
+MISSION 003 — NETWORK TRAFFIC INVESTIGATION
+
+MISSION 004 — WEB APPLICATION VULNERABILITY ASSESSMENT
+
+MISSION 005 — SUSPICIOUS LOGIN DETECTION
+
+MISSION 006 — INCIDENT RESPONSE OPERATION
+
+MISSION 007 — CLOUD CONFIGURATION AUDIT
+
+MISSION 008 — DIGITAL FORENSICS INVESTIGATION
+
+Every mission must include:
+
+- Mission identifier.
+- Intelligence briefing.
+- Background scenario.
+- Objectives.
+- Required skills.
+- Environment allocation.
+- Tasks.
+- Evidence.
+- Time limit where appropriate.
+- Hints.
+- Assessment.
+- Completion report.
+- Final score.
+
+Create progression from beginner to expert.
+
+Allow instructors to assign missions.
+
+Allow administrators to create custom missions.
+
+Provide a mission history and achievement system.
+
+==================================================
+PART 10 — ATTACK REPLAY STUDIO
+==================================================
+
+Develop an educational attack-replay environment.
+
+Features:
+
+- Scenario timelines.
+- Simulated attack stages.
+- Event playback.
+- Network activity visualisation.
+- Log correlation.
+- Affected asset visualisation.
+- Detection points.
+- Defence opportunities.
+- Incident explanation.
+
+Students should be able to pause, resume and inspect simulated incidents.
+
+Support controlled scenarios mapped to recognised cybersecurity frameworks and attack techniques.
+
+Use only synthetic or authorised data.
+
+==================================================
+PART 11 — DRAQENOR THREAT INTELLIGENCE OBSERVATORY
+==================================================
+
+Create a threat intelligence and cybersecurity research centre.
+
+Include:
+
+- CVE vulnerability information.
+- Security advisories.
+- Threat reports.
+- Malware research.
+- Ransomware trends.
+- Phishing awareness.
+- Emerging attack techniques.
+- Security vendor advisories.
+- Vulnerability severity.
+- Remediation guidance.
+- Threat intelligence terminology.
+- Security research summaries.
+
+Provide:
+
+- Search.
+- Category filters.
+- Severity filters.
+- Publication dates.
+- Bookmarks.
+- Research notes.
+- Reading history.
+- Related learning resources.
+
+Use trusted and officially attributable sources.
+
+Examples of information sources include:
+
+- NIST NVD.
+- CISA.
+- CERT-In.
+- OWASP.
+- MITRE ATT&CK.
+- Official security vendor advisories.
+
+Display source attribution and publication dates.
+
+Do not invent live threat information or display stale information as current.
+
+==================================================
+PART 12 — DIGITAL FORENSICS WORKBENCH
+==================================================
+
+Create practical forensic investigation facilities.
+
+Include:
+
+- File metadata analysis.
+- Hash calculation.
+- File integrity checking.
+- Log analysis.
+- Timeline reconstruction.
+- Evidence management.
+- File-type identification.
+- Basic disk-image investigation.
+- Browser artefact education.
+- Memory forensics concepts.
+- Investigation reports.
+
+Provide authorised sample evidence and controlled training datasets.
+
+Support:
+
+- Evidence records.
+- Investigation notes.
+- Hash records.
+- Timeline entries.
+- Case assignments.
+- Report submissions.
+
+Protect evidence integrity and maintain audit trails.
+
+==================================================
+PART 13 — MALWARE ANALYSIS TRAINING
+==================================================
+
+Develop a safe malware-analysis education environment.
+
+Include:
+
+- Malware fundamentals.
+- Static analysis concepts.
+- File hashes.
+- File metadata.
+- Strings analysis.
+- PE file fundamentals.
+- Behavioural analysis concepts.
+- Sandbox observations.
+- Indicators of compromise.
+- Detection rules.
+- Remediation.
+
+Use harmless training files and controlled malware-analysis datasets.
+
+Any actual malicious sample must remain in a properly isolated analysis environment.
+
+Never execute malicious samples on the main application infrastructure or student devices.
+
+==================================================
+PART 14 — CLOUD SECURITY PLAYGROUND
+==================================================
+
+Provide cloud-security practical education.
+
+Include:
+
+- Cloud architecture.
+- IAM.
+- Identity management.
+- Access policies.
+- Storage security.
+- Network security.
+- Encryption.
+- Logging.
+- Monitoring.
+- Misconfiguration detection.
+- Secure deployment.
+
+Provide controlled cloud exercises and simulated cloud configurations.
+
+Never expose production cloud credentials to students.
+
+==================================================
+PART 15 — DEVSECOPS AND CONTAINER SECURITY
+==================================================
+
+Provide hands-on education in:
+
+- Git security.
+- Secure coding.
+- Docker.
+- Container image analysis.
+- Dependency scanning.
+- Software composition analysis.
+- CI/CD security.
+- Secrets management.
+- Configuration auditing.
+- Infrastructure security.
+- Security testing automation.
+
+Use isolated training repositories and sandboxed build environments.
+
+==================================================
+PART 16 — DRAQENOR RESEARCH CENTRE
+==================================================
+
+Create a research publication and technical knowledge platform.
+
+Features:
+
+- Research articles.
+- Technical reports.
+- Security investigations.
+- Research projects.
+- Technical documentation.
+- Whitepapers.
+- Research references.
+- Publication categories.
+- Author profiles.
+- Bookmarks.
+- Search.
+- Related resources.
+
+Allow authorised instructors and administrators to publish research.
+
+Provide student research submissions and review workflows.
+
+Preserve publication history.
+
+==================================================
+PART 17 — DRAQENOR CAREER LAUNCHPAD
+==================================================
+
+Create a complete cybersecurity career development platform.
+
+Include career pathways for:
+
+- SOC Analyst.
+- Security Analyst.
+- Penetration Tester.
+- Security Engineer.
+- Cloud Security Engineer.
+- Incident Responder.
+- Digital Forensics Analyst.
+- Threat Intelligence Analyst.
+- Malware Analyst.
+- Application Security Engineer.
+- Security Researcher.
+- DevSecOps Engineer.
+- Security Architect.
+- Governance, Risk and Compliance Analyst.
+
+Each career path must contain:
+
+- Role description.
+- Required skills.
+- Technical knowledge.
+- Learning roadmap.
+- Recommended laboratories.
+- Recommended projects.
+- Relevant certifications.
+- Interview preparation.
+- Career progression.
+
+Additional facilities:
+
+- Resume builder.
+- Portfolio builder.
+- Interview simulator.
+- Technical question bank.
+- Mock interviews.
+- Job and internship listings.
+- Application tracking.
+- Professional profile.
+
+Use verified job sources where available.
+
+Clearly distinguish sourced opportunities from educational examples.
+
+==================================================
+PART 18 — DRAQENOR SKILL PASSPORT
+==================================================
+
+Create a personal cybersecurity competency profile.
+
+Record:
+
+- Completed courses.
+- Completed laboratories.
+- Practical assessments.
+- CTF achievements.
+- Mission completion.
+- Projects.
+- Technical skills.
+- Assessment scores.
+- Verified certificates.
+
+Display skills by category:
+
+- Linux.
+- Networking.
+- Programming.
+- Web Security.
+- Ethical Hacking.
+- SOC Operations.
+- Digital Forensics.
+- Cloud Security.
+- Incident Response.
+
+Use evidence-based skill progression.
+
+Do not award verified proficiency merely for viewing a lesson.
+
+Create a shareable professional portfolio.
+
+Allow students to download their verified achievements.
+
+==================================================
+PART 19 — CERTIFICATION AND EXAMINATION CENTRE
+==================================================
+
+Build a comprehensive assessment engine.
+
+Support:
+
+- Multiple-choice examinations.
+- Multiple-select questions.
+- Practical examinations.
+- Coding assessments.
+- Linux command challenges.
+- Networking exercises.
+- Case-study assessments.
+- Timed examinations.
+- Instructor-reviewed assignments.
+
+Features:
+
+- Question banks.
+- Difficulty classification.
+- Randomised question selection.
+- Attempt tracking.
+- Automatic scoring.
+- Manual grading.
+- Feedback.
+- Examination history.
+- Pass criteria.
+- Certificate issuance.
+
+Certificates must have:
+
+- Unique verification ID.
+- Student identity.
+- Course or achievement.
+- Issue date.
+- Issuing organisation.
+- Verification page.
+- Revocation status.
+
+Do not represent internal training certificates as government-accredited or externally recognised qualifications without actual authorisation.
+
+==================================================
+PART 20 — DRAQENOR COMMUNITY
+==================================================
+
+Build an integrated student community.
+
+Include:
+
+- Discussion boards.
+- Technical questions.
+- Course discussions.
+- Lab discussions.
+- Project collaboration.
+- Team formation.
+- Study groups.
+- Community announcements.
+- Peer assistance.
+- Mentorship.
+- Knowledge sharing.
+
+Features:
+
+- Posts.
+- Comments.
+- Replies.
+- Reactions.
+- Search.
+- Categories.
+- User profiles.
+- Reporting.
+- Moderation.
+- Notification controls.
+
+Include anti-spam and moderation functionality.
+
+==================================================
+PART 21 — TEAM COLLABORATION
+==================================================
+
+Support collaborative cybersecurity learning.
+
+Include:
+
+- Team creation.
+- Team invitations.
+- Team roles.
+- Shared missions.
+- Group CTF competitions.
+- Collaborative investigations.
+- Shared notes.
+- Team progress.
+- Team leaderboards.
+- Instructor supervision.
+
+Prevent unauthorised access to private team workspaces.
+
+==================================================
+PART 22 — DRAQENOR INSTRUCTOR CONSOLE
+==================================================
+
+Create a dedicated instructor workspace.
+
+Instructors should be able to:
+
+- Create courses.
+- Manage lessons.
+- Create assignments.
+- Assign laboratories.
+- Assign missions.
+- Create assessments.
+- Review submissions.
+- Evaluate practical work.
+- Provide feedback.
+- Track student performance.
+- View class analytics.
+- Manage learning groups.
+- Publish learning materials.
+
+Instructor permissions must be separate from administrator permissions.
+
+Instructors must not receive unrestricted system administration privileges.
+
+==================================================
+PART 23 — DRAQENOR ADMINISTRATION COMMAND CENTRE
+==================================================
+
+Build a comprehensive administration environment.
+
+Include:
+
+A. USER MANAGEMENT
+
+- View users.
+- Search users.
+- Filter accounts.
+- Manage user status.
+- Manage authorised roles.
+- View user activity.
+- Review account reports.
+
+B. COURSE MANAGEMENT
+
+- Create courses.
+- Edit courses.
+- Publish courses.
+- Unpublish courses.
+- Organise categories.
+- Manage lessons.
+- Manage course material.
+
+C. LAB MANAGEMENT
+
+- Create labs.
+- Edit labs.
+- Publish labs.
+- Configure environments.
+- Manage challenges.
+- Configure validation.
+- Monitor sessions.
+- Terminate sessions.
+- Manage resources.
+
+D. CYBER RANGE MANAGEMENT
+
+- Create scenarios.
+- Configure environments.
+- Publish simulations.
+- Assign missions.
+- Monitor scenario health.
+
+E. CTF MANAGEMENT
+
+- Create competitions.
+- Manage challenges.
+- Set schedules.
+- Manage teams.
+- Review submissions.
+- Monitor leaderboards.
+
+F. AI MANAGEMENT
+
+- Configure AI features.
+- Configure learning modes.
+- Manage usage limits.
+- Review permitted feedback.
+- Monitor costs and errors.
+
+G. COMMUNITY MANAGEMENT
+
+- Moderate discussions.
+- Review reports.
+- Manage announcements.
+- Manage community policies.
+
+H. CERTIFICATION MANAGEMENT
+
+- Create certificate templates.
+- Configure assessments.
+- Review results.
+- Issue certificates.
+- Revoke certificates where justified.
+
+I. ANALYTICS
+
+- Registered students.
+- Active students.
+- Course completion.
+- Lab usage.
+- Mission completion.
+- CTF participation.
+- Assessment performance.
+- Infrastructure utilisation.
+- Platform health.
+
+J. SECURITY AND AUDITING
+
+- Authentication events.
+- Administrative actions.
+- Session activity.
+- Security events.
+- Permission changes.
+- Audit records.
+
+Restrict administrator access to the existing two authorised Google accounts.
+
+==================================================
+PART 24 — STUDENT PERSONAL DASHBOARD
+==================================================
+
+Create a unified student dashboard.
+
+Include:
+
+- Welcome section.
+- Learning progress.
+- Current courses.
+- Active laboratory sessions.
+- Recent missions.
+- CTF performance.
+- Skill Passport.
+- Recommended learning.
+- AI Mentor access.
+- Career progress.
+- Achievements.
+- Certificates.
+- Community activity.
+- Notifications.
+
+Provide meaningful personalised recommendations based on actual student activity.
+
+==================================================
+PART 25 — NOTIFICATIONS AND COMMUNICATION
+==================================================
+
+Build an integrated notification centre.
+
+Support:
+
+- New course announcements.
+- New laboratory availability.
+- Assigned missions.
+- Upcoming competitions.
+- Assignment deadlines.
+- Assessment results.
+- Instructor feedback.
+- Community updates.
+- Certificate issuance.
+- Important platform announcements.
+
+Support browser notifications and installable PWA notifications where permitted.
+
+Implement user notification preferences.
+
+Do not send unwanted notifications.
+
+==================================================
+PART 26 — PERSONAL LEARNING INTELLIGENCE
+==================================================
+
+Build a student learning analytics engine.
+
+Analyse:
+
+- Topics completed.
+- Topics repeatedly failed.
+- Practical laboratory performance.
+- Assessment results.
+- Time spent learning.
+- Skills demonstrated.
+- Mission performance.
+
+Generate recommendations such as:
+
+- Revisit Linux permissions.
+- Practise subnetting.
+- Improve Python file handling.
+- Complete additional log analysis.
+- Advance to web security exercises.
+
+Recommendations must be based on actual activity.
+
+==================================================
+PART 27 — PWA AND MOBILE EXPERIENCE
+==================================================
+
+Make the platform responsive and installable.
+
+Support:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile browser.
+- Progressive Web App installation.
+
+Include:
+
+- Install application option.
+- Add to home screen.
+- App icon.
+- Offline access to permitted learning materials.
+- Notifications.
+- Session-aware navigation.
+- Responsive dashboards.
+
+Do not pretend that resource-intensive Linux containers can operate offline.
+
+Do not break the existing website while implementing PWA features.
+
+==================================================
+PART 28 — COMPLETE TECHNICAL ARCHITECTURE
+==================================================
+
+Use the existing application stack wherever practical.
+
+Do not replace the existing database or authentication system unnecessarily.
+
+Recommended architecture:
+
+FRONTEND:
+- Existing frontend framework.
+- Existing styling system.
+- Responsive component architecture.
+- xterm.js for browser terminal.
+- WebSocket client for laboratory sessions.
+- Interactive visualisation components.
+
+BACKEND:
+- Existing backend framework.
+- Authenticated API services.
+- Lab session manager.
+- Mission engine.
+- Assessment engine.
+- CTF validation service.
+- Notification service.
+- Administrative services.
+
+DATABASE:
+- Existing Firebase infrastructure.
+- Secure Firestore rules.
+- Existing user authentication.
+- Additional collections only where needed.
+
+LAB INFRASTRUCTURE:
+- Dedicated container execution service.
+- Isolated Linux containers.
+- Controlled network namespaces.
+- Resource quotas.
+- Session lifecycle management.
+- Secure WebSocket gateway.
+- Workspace storage.
+
+AI:
+- Secure AI API integration.
+- Server-side model access.
+- Usage limits.
+- Context management.
+- Privacy protection.
+
+STORAGE:
+- Existing Firebase Storage where appropriate.
+- Controlled workspace storage.
+- File access permissions.
+- Quotas.
+- Cleanup policies.
+
+Do not force every workload into Firebase.
+
+Use the appropriate service for compute-intensive laboratory execution.
+
+==================================================
+PART 29 — DATABASE DESIGN
+==================================================
+
+Inspect the existing database before adding new collections.
+
+Create an organised, secure data architecture for:
+
+- Users.
+- Roles.
+- Courses.
+- Modules.
+- Lessons.
+- Enrolments.
+- Labs.
+- Lab tasks.
+- Lab sessions.
+- Lab progress.
+- Lab submissions.
+- Missions.
+- Mission attempts.
+- Cyber Range scenarios.
+- CTF competitions.
+- CTF challenges.
+- CTF submissions.
+- Threat intelligence records.
+- Research publications.
+- Certificates.
+- Assessments.
+- Skill records.
+- Career profiles.
+- Community posts.
+- Teams.
+- Instructor assignments.
+- Notifications.
+- Administrative audit logs.
+
+Use proper document relationships and ownership validation.
+
+Do not store large binary files directly inside Firestore.
+
+Avoid excessive document reads and writes.
+
+Use pagination and appropriate indexes.
+
+Do not expose private information through public database queries.
+
+==================================================
+PART 30 — CYBERSECURITY AND PLATFORM SAFETY
+==================================================
+
+Security must be foundational.
+
+Implement:
+
+- Authentication.
+- Role-based access control.
+- Server-side authorisation.
+- Secure session management.
+- Rate limiting.
+- API validation.
+- Input sanitisation.
+- CSRF protection where applicable.
+- Secure cookies.
+- WebSocket authentication.
+- Audit logging.
+- Secure secrets management.
+- Network isolation.
+- Container isolation.
+- Resource limits.
+- File upload restrictions.
+- Malware scanning of permitted uploads.
+- Secure error handling.
+
+For container execution:
+
+- Never expose the Docker socket.
+- Never provide unrestricted root privileges.
+- Prevent host filesystem access.
+- Prevent container-to-container access.
+- Restrict outbound internet traffic.
+- Restrict dangerous capabilities.
+- Apply CPU and memory limits.
+- Apply disk quotas.
+- Apply execution timeouts.
+- Terminate expired sessions.
+- Isolate student workspaces.
+- Maintain security logs.
+
+All penetration testing, exploit demonstrations and offensive tools must be restricted to authorised environments.
+
+==================================================
+PART 31 — DESIGN SYSTEM AND USER EXPERIENCE
+==================================================
+
+Use the existing Arctic Singularity identity.
+
+Brand design philosophy:
+
+PRECISION IN DARKNESS. CLARITY IN LIGHT.
+
+Core colours:
+
+Obsidian Core: #080C12
+Polar Carbon: #121B25
+Arctic Slate: #202D39
+Deep Graphite: #18212B
+Frozen Porcelain: #F1F5F7
+Titanium Mist: #DCE5EB
+Arctic White: #FAFCFD
+Liquid Titanium: #A9BAC7
+Glacial Cyan: #8BC7D8
+Polar Blue: #477F9B
+Ice Silver: #C5D1DA
+
+Typography:
+
+- Space Grotesk.
+- Inter.
+- IBM Plex Mono.
+
+Visual characteristics:
+
+- Premium military intelligence environment.
+- Sophisticated architectural depth.
+- Graphite and titanium materials.
+- Carefully controlled lighting.
+- Professional data visualisation.
+- Clean navigation.
+- Restrained animations.
+- Strong information hierarchy.
+- Excellent readability.
+
+Create a cinematic landing experience and professional internal application interfaces.
+
+Avoid:
+- Generic hacker aesthetics.
+- Excessive neon.
+- Cheap gaming interfaces.
+- Unnecessary gradients.
+- Overloaded dashboards.
+- Excessive animation.
+- Decorative features that reduce usability.
+
+All interfaces must be responsive and accessible.
+
+==================================================
+PART 32 — SEARCH, DISCOVERY AND CONTENT MANAGEMENT
+==================================================
+
+Create a unified discovery system.
+
+Students should be able to search:
+
+- Courses.
+- Lessons.
+- Labs.
+- Missions.
+- CTF challenges.
+- Research articles.
+- Threat reports.
+- Career paths.
+- Community discussions.
+
+Provide:
+
+- Search suggestions.
+- Category filters.
+- Difficulty filters.
+- Skill filters.
+- Recently viewed.
+- Bookmarks.
+- Personal recommendations.
+
+Ensure search results respect user permissions.
+
+==================================================
+PART 33 — PLATFORM ANALYTICS
+==================================================
+
+Create analytics for administrators and instructors.
+
+Track:
+
+- User registrations.
+- Active users.
+- Learning activity.
+- Course progress.
+- Lab completion.
+- Session duration.
+- Challenge attempts.
+- Mission success.
+- CTF participation.
+- Certificate issuance.
+- Infrastructure usage.
+- AI usage.
+- System errors.
+
+Provide date filters, category filters and exportable reports where appropriate.
+
+Do not fabricate numbers.
+
+Distinguish real measurements from estimated values.
+
+==================================================
+PART 34 — TESTING AND QUALITY ASSURANCE
+==================================================
+
+Before release, test every major feature.
+
+AUTHENTICATION:
+- Google login.
+- Registration.
+- Login.
+- Logout.
+- Session expiration.
+- Permission checks.
+
+ACADEMY:
+- Course navigation.
+- Lesson access.
+- Video playback.
+- Progress persistence.
+- Assessment submission.
+
+CYBER LABS:
+- Linux environment creation.
+- Terminal connection.
+- Real command execution.
+- File operations.
+- Script execution.
+- Session reset.
+- Session termination.
+- Environment isolation.
+
+CYBER RANGE:
+- Scenario creation.
+- Environment allocation.
+- Mission execution.
+- Evidence submission.
+- Completion evaluation.
+
+CTF:
+- Challenge access.
+- Flag submission.
+- Validation.
+- Leaderboard updates.
+
+AI MENTOR:
+- Contextual assistance.
+- Usage restrictions.
+- Privacy controls.
+- Error handling.
+
+ADMINISTRATION:
+- Admin authentication.
+- Role restrictions.
+- User management.
+- Content management.
+- Audit logging.
+
+COMMUNITY:
+- Posting.
+- Replies.
+- Moderation.
+- Permissions.
+
+RESPONSIVENESS:
+- Desktop.
+- Tablet.
+- Mobile.
+
+Fix all issues introduced by implementation.
+
+Never report a test as passed if it was not executed.
+
+==================================================
+PART 35 — IMPLEMENTATION AND DELIVERY STRATEGY
+==================================================
+
+Although all specified features are part of the final product, develop them using an integrated implementation plan.
+
+STAGE 1:
+- Existing website integration.
+- Unified navigation.
+- Database architecture.
+- Permission architecture.
+- Student and admin dashboard extensions.
+
+STAGE 2:
+- Linux container infrastructure.
+- Browser terminal.
+- Bash execution.
+- Personal workspaces.
+- Linux curriculum.
+- Automated practical assessment.
+
+STAGE 3:
+- Networking labs.
+- Python labs.
+- Web security labs.
+- Ethical hacking labs.
+- Digital forensics.
+- Cloud and DevSecOps.
+
+STAGE 4:
+- Cyber Range.
+- SOC Command Centre.
+- Attack Replay Studio.
+- Mission Control.
+
+STAGE 5:
+- CTF Arena.
+- AI Intelligence Mentor.
+- Threat Intelligence Observatory.
+- Research Centre.
+
+STAGE 6:
+- Career Launchpad.
+- Skill Passport.
+- Certification Centre.
+- Community.
+- Team collaboration.
+- Instructor Console.
+
+STAGE 7:
+- Complete administration.
+- Analytics.
+- Notifications.
+- PWA.
+- Performance optimisation.
+- Security auditing.
+- Deployment verification.
+
+Do not stop after creating the visual structure.
+
+Implement actual backend functionality for every module.
+
+If a module requires infrastructure that is not yet provisioned, implement the integration-ready architecture, identify the precise blocker, and do not falsely mark the module complete.
+
+==================================================
+PART 36 — DEFINITION OF DONE
+==================================================
+
+The platform is complete only when:
+
+1. Existing website functionality is preserved.
+2. Existing authentication continues working.
+3. Existing admin restrictions remain intact.
+4. All major modules have working navigation.
+5. Courses operate with persistent progress.
+6. Linux terminal executes real commands.
+7. Students have isolated workspaces.
+8. Networking exercises function.
+9. Python and Bash exercises execute.
+10. Security labs use authorised isolated targets.
+11. Cyber Range scenarios function.
+12. SOC investigations use structured evidence.
+13. AI Mentor works with appropriate security restrictions.
+14. CTF challenges validate submissions securely.
+15. Mission Control tracks real completion.
+16. Threat intelligence displays attributable information.
+17. Digital forensics exercises function.
+18. Cloud security exercises are operational.
+19. Career Launchpad provides working career facilities.
+20. Skill Passport reflects actual achievements.
+21. Certification verification works.
+22. Community features work.
+23. Instructor facilities work.
+24. Admin management works.
+25. Student data is properly protected.
+26. Infrastructure is monitored.
+27. The platform is responsive.
+28. The project builds and deploys successfully.
+29. No critical security vulnerabilities introduced by the changes remain unresolved.
+30. No fake or fabricated operational features are presented as real.
+
+==================================================
+FINAL INSTRUCTION — EXECUTE WITH ENGINEERING DISCIPLINE
+==================================================
+
+You are not building a static cybersecurity template.
+
+You are building a real, scalable cybersecurity intelligence and professional training ecosystem.
+
+The existing website is the source of truth.
+
+Preserve its functionality, design, authentication, database and integrations.
+
+Do not replace working components unnecessarily.
+
+Do not fabricate data.
+
+Do not use fake terminal output.
+
+Do not create buttons that do nothing.
+
+Do not create pages with placeholder content and call them complete.
+
+Do not expose sensitive infrastructure information to ordinary students.
+
+Do not weaken security to make implementation easier.
+
+Do not ask for private credentials in chat or hardcode secrets.
+
+Inspect the repository, understand its architecture, and implement the complete system in controlled stages.
+
+Use actual functionality, real backend services, persistent data, proper validation and secure infrastructure.
+
+When infrastructure is required, explain exactly what is needed and integrate it properly.
+
+After implementation, provide a comprehensive engineering report showing:
+
+- Features completed.
+- Features tested.
+- Files created.
+- Files modified.
+- Database changes.
+- Backend changes.
+- Infrastructure requirements.
+- Deployment instructions.
+- Security measures.
+- Remaining blockers.
+
+Never claim completion for functionality that is not operational.
+
+THE FINAL VISION:
+
+DRAQENOR must become a complete digital cybersecurity academy where students can learn, experiment, execute real Linux commands, investigate simulated incidents, defend enterprise environments, compete in cybersecurity challenges, conduct research, build professional skills and prepare for cybersecurity careers — all within one integrated platform.
+
+DRAQENOR — INTELLIGENCE IS THE FIRST LINE OF DEFENCE.

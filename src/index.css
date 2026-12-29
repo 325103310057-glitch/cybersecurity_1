@@ -2,31 +2,73 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-obsidian: #101010;
-  --color-charcoal: #191817;
-  --color-graphite: #292725;
-  --color-gold: #c7a875;
-  --color-ivory: #f2ebdd;
-  --color-silver: #b8b0a3;
-  --color-bronze: #80664a;
+  /* Primary Dark Palette */
+  --color-obsidian-core: #080c12;
+  --color-polar-carbon: #121b25;
+  --color-arctic-slate: #202d39;
+  --color-deep-graphite: #18212b;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Light Porcelain Palette */
+  --color-frozen-porcelain: #f1f5f7;
+  --color-titanium-mist: #dce5eb;
+  --color-arctic-white: #fafcfd;
+  --color-liquid-titanium: #a9bac7;
+
+  /* Signature Glacial Accents */
+  --color-glacial-cyan: #8bc7d8;
+  --color-polar-blue: #477f9b;
+  --color-ice-silver: #c5d1da;
+
+  /* Typography Colors */
+  --color-text-dark-primary: #f2f6f9;
+  --color-text-dark-secondary: #a9b8c5;
+  --color-text-light-primary: #15232d;
+  --color-text-light-secondary: #586b79;
+
+  /* Borders & Status */
+  --color-border-dark: #2a3946;
+  --color-border-light: #d3dee5;
+  --color-status-success: #64b99a;
+  --color-status-warning: #d6a75d;
+  --color-status-error: #d97979;
+
+  /* Typography Families */
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --obsidian-core: #080c12;
+  --polar-carbon: #121b25;
+  --arctic-slate: #202d39;
+  --deep-graphite: #18212b;
+  --frozen-porcelain: #f1f5f7;
+  --titanium-mist: #dce5eb;
+  --arctic-white: #fafcfd;
+  --liquid-titanium: #a9bac7;
+  --glacial-cyan: #8bc7d8;
+  --polar-blue: #477f9b;
+  --ice-silver: #c5d1da;
+  --border-dark: #2a3946;
+  --border-light: #d3dee5;
+  --status-success: #64b99a;
+  --status-warning: #d6a75d;
+  --status-error: #d97979;
 }
 
 @layer base {
   html {
-    background-color: #101010;
-    color: #f2ebdd;
+    background-color: #080c12;
+    color: #f2f6f9;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color-scheme: dark;
   }
 
   body {
-    background-color: #101010;
-    color: #f2ebdd;
+    background-color: #080c12;
+    color: #f2f6f9;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -39,7 +81,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #c7a875;
+    outline: 2px solid #8bc7d8;
     outline-offset: 2px;
   }
 }
@@ -48,16 +90,94 @@
   font-family: var(--font-display);
 }
 
+.font-mono {
+  font-family: var(--font-mono);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.hairline-border {
-  border-color: rgba(242, 235, 221, 0.11);
+/* Official Arctic Singularity Hairline Borders */
+.hairline-dark {
+  border-color: #2a3946;
 }
 
-.hairline-gold {
-  border-color: rgba(199, 168, 117, 0.32);
+.hairline-light {
+  border-color: #d3dee5;
+}
+
+.hairline-glacial {
+  border-color: rgba(139, 199, 216, 0.36);
+}
+
+/* Backward-compat alias during full surface sweep */
+.hairline-border {
+  border-color: #2a3946;
+}
+
+/* Material Treatments */
+.surface-graphite {
+  background: linear-gradient(160deg, rgba(24, 33, 43, 0.96) 0%, rgba(18, 27, 37, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(197, 209, 218, 0.08);
+}
+
+.surface-glass-dark {
+  background: rgba(8, 12, 18, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(197, 209, 218, 0.1);
+}
+
+.surface-glass-light {
+  background: rgba(250, 252, 253, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.titanium-divider {
+  background: linear-gradient(
+    90deg,
+    rgba(169, 186, 199, 0.05) 0%,
+    rgba(197, 209, 218, 0.4) 50%,
+    rgba(169, 186, 199, 0.05) 100%
+  );
+}
+
+.glacial-sheen {
+  background: radial-gradient(
+    65% 55% at 50% 0%,
+    rgba(139, 199, 216, 0.1) 0%,
+    rgba(71, 127, 155, 0.03) 45%,
+    transparent 100%
+  );
+}
+
+.media-arctic-grade {
+  filter: saturate(0.72) contrast(1.06);
+}
+
+/* Precision ambient sweep (subtle, compositor-only) */
+@keyframes arcticScan {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.4;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(320%);
+    opacity: 0;
+  }
+}
+
+.arctic-scan-beam {
+  animation: arcticScan 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -68,5 +188,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .arctic-scan-beam {
+    display: none;
   }
 }

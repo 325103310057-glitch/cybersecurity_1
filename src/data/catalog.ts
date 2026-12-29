@@ -1,8 +1,11 @@
 import type { CourseItem, LearningPathItem } from '../../shared/types';
 
 export const HERO_MEDIA = {
-  citadel: '/src/assets/images/hero_obsidian_citadel_1798515152011.jpg',
-  atrium: '/src/assets/images/obsidian_academy_atrium_1798515153402.jpg',
+  citadel: '/src/assets/images/arctic_hero_clean_1798519314498.jpg',
+  atrium: '/src/assets/images/arctic_porcelain_lab_1798519300322.jpg',
+  command: '/src/assets/images/arctic_command_center_1798519299875.jpg',
+  corridor: '/src/assets/images/arctic_auth_corridor_1798519301345.jpg',
+  sculpture: '/src/assets/images/arctic_domain_sculpture_1798519300551.jpg',
   foundations: '/src/assets/images/course_foundations_1798515152026.jpg',
   webSec: '/src/assets/images/course_web_sec_1798515152055.jpg',
   advancedOps: '/src/assets/images/course_advanced_ops_1798515153457.jpg',

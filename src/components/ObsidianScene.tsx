@@ -49,7 +49,7 @@ export function ObsidianScene({ className = '' }: { className?: string }) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x101010, 0.085);
+    scene.fog = new THREE.FogExp2(0x080c12, 0.085);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -59,15 +59,15 @@ export function ObsidianScene({ className = '' }: { className?: string }) {
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 40);
     camera.position.set(0, 0.35, 6.4);
 
-    // Warm/cool architectural studio lighting
-    const keyLight = new THREE.DirectionalLight(0xe6c790, 2.4);
+    // Cold atmospheric architectural studio lighting
+    const keyLight = new THREE.DirectionalLight(0xdce5eb, 2.5);
     keyLight.position.set(4, 5, 5);
     scene.add(keyLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xf2ebdd, 0x191817, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xf1f5f7, 0x080c12, 0.72);
     scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0x80664a, 1.8);
+    const rimLight = new THREE.DirectionalLight(0x8bc7d8, 2.0);
     rimLight.position.set(-4, -2, -3);
     scene.add(rimLight);
 
@@ -76,24 +76,24 @@ export function ObsidianScene({ className = '' }: { className?: string }) {
     scene.add(monolith);
 
     const obsidianMat = new THREE.MeshPhysicalMaterial({
-      color: 0x141312,
-      metalness: 0.72,
-      roughness: 0.22,
-      clearcoat: 0.75,
-      clearcoatRoughness: 0.18,
+      color: 0x0f1720,
+      metalness: 0.78,
+      roughness: 0.18,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
     });
 
-    const brushedGoldMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc7a875,
+    const brushedTitaniumMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc5d1da,
       metalness: 0.94,
-      roughness: 0.24,
-      anisotropy: 0.7,
+      roughness: 0.22,
+      anisotropy: 0.75,
     });
 
-    const bronzeMat = new THREE.MeshStandardMaterial({
-      color: 0x80664a,
-      metalness: 0.85,
-      roughness: 0.42,
+    const polarSteelMat = new THREE.MeshStandardMaterial({
+      color: 0x477f9b,
+      metalness: 0.86,
+      roughness: 0.36,
     });
 
     const coreGeo = new THREE.OctahedronGeometry(1.15, 0);
@@ -101,39 +101,39 @@ export function ObsidianScene({ className = '' }: { className?: string }) {
     core.scale.set(0.92, 1.38, 0.92);
     monolith.add(core);
 
-    const ringOuterGeo = new THREE.TorusGeometry(1.92, 0.022, 20, 96);
-    const ringOuter = new THREE.Mesh(ringOuterGeo, brushedGoldMat);
+    const ringOuterGeo = new THREE.TorusGeometry(1.92, 0.02, 20, 96);
+    const ringOuter = new THREE.Mesh(ringOuterGeo, brushedTitaniumMat);
     ringOuter.rotation.x = Math.PI * 0.36;
     ringOuter.rotation.y = Math.PI * 0.18;
     monolith.add(ringOuter);
 
     const ringInnerGeo = new THREE.TorusGeometry(1.52, 0.015, 16, 80);
-    const ringInner = new THREE.Mesh(ringInnerGeo, bronzeMat);
+    const ringInner = new THREE.Mesh(ringInnerGeo, polarSteelMat);
     ringInner.rotation.x = -Math.PI * 0.28;
     ringInner.rotation.z = Math.PI * 0.22;
     monolith.add(ringInner);
 
-    // Subtle brushed gold spine frame
+    // Subtle brushed titanium spine frame
     const spineGeo = new THREE.CylinderGeometry(0.014, 0.014, 3.6, 12);
-    const spine = new THREE.Mesh(spineGeo, brushedGoldMat);
+    const spine = new THREE.Mesh(spineGeo, brushedTitaniumMat);
     monolith.add(spine);
 
     // Grounded architectural pedestal ring
     const baseGeo = new THREE.TorusGeometry(0.95, 0.016, 12, 64);
-    const baseRing = new THREE.Mesh(baseGeo, bronzeMat);
+    const baseRing = new THREE.Mesh(baseGeo, brushedTitaniumMat);
     baseRing.rotation.x = Math.PI / 2;
     baseRing.position.y = -1.85;
     monolith.add(baseRing);
 
-    // Atmospheric instanced golden dust motes
+    // Atmospheric instanced ice-silver dust motes
     const moteCount = 36;
-    const moteGeo = new THREE.OctahedronGeometry(0.022, 0);
+    const moteGeo = new THREE.OctahedronGeometry(0.02, 0);
     const moteMat = new THREE.MeshStandardMaterial({
-      color: 0xc7a875,
-      emissive: 0x80664a,
-      emissiveIntensity: 0.4,
-      roughness: 0.35,
-      metalness: 0.8,
+      color: 0xc5d1da,
+      emissive: 0x8bc7d8,
+      emissiveIntensity: 0.35,
+      roughness: 0.28,
+      metalness: 0.85,
     });
     const motes = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
     const dummy = new THREE.Object3D();
@@ -241,8 +241,8 @@ export function ObsidianScene({ className = '' }: { className?: string }) {
       baseGeo.dispose();
       moteGeo.dispose();
       obsidianMat.dispose();
-      brushedGoldMat.dispose();
-      bronzeMat.dispose();
+      brushedTitaniumMat.dispose();
+      polarSteelMat.dispose();
       moteMat.dispose();
       envTex.dispose();
       renderer.dispose();

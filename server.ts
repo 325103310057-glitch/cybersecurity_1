@@ -6,8 +6,10 @@ import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import fs from 'fs';
 import helmet from 'helmet';
+import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
 import {
   getPublicChallenges,
@@ -22,6 +24,42 @@ import {
   isAuthorizedAdminToken,
   resolveRoleFromToken,
 } from './server/adminAuth.ts';
+import { getPublicCyberLabs } from './server/cyberLabsCatalog.ts';
+import {
+  createLabSession,
+  getAuditEvents,
+  getBackendStatus,
+  getSession,
+  listAllSessionsAdmin,
+  listUserSessions,
+  listWorkspaceFiles,
+  readWorkspaceFileForDownload,
+  resetLabSession,
+  resizeShell,
+  restartSessionShells,
+  shutdownAllLabSessions,
+  spawnShellForSession,
+  terminateLabSession,
+  touchSession,
+  validateLabTask,
+  writeShellInput,
+  type ActiveShellProcess,
+} from './server/cyberLabsEngine.ts';
+import {
+  isAiMentorConfigured,
+  MENTOR_MODE_DEFINITIONS,
+  runAiMentorTurn,
+  type MentorMode,
+} from './server/aiMentor.ts';
+import {
+  createCommunityPost,
+  deleteCommunityPost,
+  fetchCisaKevFeed,
+  getPublicSocIncidents,
+  listCommunityPosts,
+  replyToCommunityPost,
+  verifySocQuestion,
+} from './server/ecosystemData.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -391,6 +429,493 @@ app.post(
   }
 );
 
+// ============================================================================
+// DRAQENOR CYBER LABS — Real Isolated Linux Sandbox API
+// ============================================================================
+
+const createLabSessionSchema = z.object({
+  labId: z.string().min(2).max(80),
+  persistenceMode: z.enum(['persistent', 'ephemeral']).optional(),
+});
+
+const validateLabTaskSchema = z.object({
+  answer: z.string().max(300).optional(),
+});
+
+const labCreateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many lab launch requests. Wait a moment before retrying.' },
+});
+
+function canAccessSession(
+  req: AuthenticatedRequest,
+  sessionOwnerUid: string
+): boolean {
+  if (!req.user) return false;
+  return req.user.uid === sessionOwnerUid || isAuthorizedAdminToken(req.user);
+}
+
+// Public execution backend status (no secrets, honest local vs Docker mode)
+app.get('/api/cyberlabs/status', async (_req: Request, res: Response) => {
+  try {
+    const status = await getBackendStatus();
+    res.json(status);
+  } catch {
+    res.status(500).json({ error: 'Unable to query laboratory runtime status.' });
+  }
+});
+
+// Public sanitized Cyber Labs catalog (server validation rules strictly stripped)
+app.get('/api/cyberlabs/catalog', (_req: Request, res: Response) => {
+  res.json({ labs: getPublicCyberLabs() });
+});
+
+// Current authenticated student's active sessions
+app.get(
+  '/api/cyberlabs/sessions',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const uid = req.user?.uid;
+    if (!uid) {
+      res.status(401).json({ error: 'Unauthorized.' });
+      return;
+    }
+    res.json({ sessions: listUserSessions(uid) });
+  }
+);
+
+// Launch or reuse isolated student workspace session
+app.post(
+  '/api/cyberlabs/sessions',
+  requireFirebaseAuth,
+  labCreateLimiter,
+  async (req: AuthenticatedRequest, res: Response) => {
+    const parsed = createLabSessionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid laboratory session request.' });
+      return;
+    }
+    const uid = req.user?.uid || '';
+    const email = req.user?.email || 'unknown@user';
+    const result = await createLabSession(
+      uid,
+      email,
+      parsed.data.labId,
+      parsed.data.persistenceMode || 'persistent'
+    );
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ session: result.session });
+  }
+);
+
+// Validate a real task against the student's live isolated workspace
+app.post(
+  '/api/cyberlabs/sessions/:sessionId/validate/:taskId',
+  requireFirebaseAuth,
+  async (req: AuthenticatedRequest, res: Response) => {
+    const session = getSession(String(req.params.sessionId));
+    if (!session) {
+      res.status(404).json({ error: 'Active lab session not found or expired.' });
+      return;
+    }
+    if (!canAccessSession(req, session.ownerUid)) {
+      res.status(403).json({ error: 'Forbidden: session belongs to another account.' });
+      return;
+    }
+    const parsed = validateLabTaskSchema.safeParse(req.body || {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid validation payload.' });
+      return;
+    }
+    const outcome = await validateLabTask(
+      session,
+      String(req.params.taskId),
+      parsed.data.answer
+    );
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json({ result: outcome.result });
+  }
+);
+
+// Reset student workspace cleanly back to seeded lab artifacts
+app.post(
+  '/api/cyberlabs/sessions/:sessionId/reset',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const session = getSession(String(req.params.sessionId));
+    if (!session) {
+      res.status(404).json({ error: 'Active lab session not found.' });
+      return;
+    }
+    if (!canAccessSession(req, session.ownerUid)) {
+      res.status(403).json({ error: 'Forbidden: session belongs to another account.' });
+      return;
+    }
+    const updated = resetLabSession(
+      session,
+      req.user?.uid || '',
+      req.user?.email || 'unknown@user'
+    );
+    if (!updated) {
+      res.status(404).json({ error: 'Laboratory definition not found.' });
+      return;
+    }
+    res.json({ session: updated });
+  }
+);
+
+// Restart shell processes preserving workspace files
+app.post(
+  '/api/cyberlabs/sessions/:sessionId/restart',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const session = getSession(String(req.params.sessionId));
+    if (!session) {
+      res.status(404).json({ error: 'Active lab session not found.' });
+      return;
+    }
+    if (!canAccessSession(req, session.ownerUid)) {
+      res.status(403).json({ error: 'Forbidden: session belongs to another account.' });
+      return;
+    }
+    const updated = restartSessionShells(
+      session,
+      req.user?.uid || '',
+      req.user?.email || 'unknown@user'
+    );
+    res.json({ session: updated });
+  }
+);
+
+// Terminate & delete workspace
+app.delete(
+  '/api/cyberlabs/sessions/:sessionId',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const sessionId = String(req.params.sessionId);
+    const session = getSession(sessionId);
+    if (!session) {
+      res.status(404).json({ error: 'Active lab session not found.' });
+      return;
+    }
+    if (!canAccessSession(req, session.ownerUid)) {
+      res.status(403).json({ error: 'Forbidden: session belongs to another account.' });
+      return;
+    }
+    terminateLabSession(
+      sessionId,
+      req.user?.uid || '',
+      req.user?.email || 'unknown@user',
+      'user_terminated'
+    );
+    res.json({ terminated: true, sessionId });
+  }
+);
+
+// List files inside student workspace (path-traversal safe)
+app.get(
+  '/api/cyberlabs/sessions/:sessionId/files',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const session = getSession(String(req.params.sessionId));
+    if (!session) {
+      res.status(404).json({ error: 'Active lab session not found.' });
+      return;
+    }
+    if (!canAccessSession(req, session.ownerUid)) {
+      res.status(403).json({ error: 'Forbidden.' });
+      return;
+    }
+    touchSession(session);
+    res.json({ files: listWorkspaceFiles(session) });
+  }
+);
+
+// Download a permitted file strictly inside student workspace
+app.get(
+  '/api/cyberlabs/sessions/:sessionId/files/download',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const session = getSession(String(req.params.sessionId));
+    if (!session) {
+      res.status(404).json({ error: 'Active lab session not found.' });
+      return;
+    }
+    if (!canAccessSession(req, session.ownerUid)) {
+      res.status(403).json({ error: 'Forbidden.' });
+      return;
+    }
+    const relPath = typeof req.query.path === 'string' ? req.query.path : '';
+    const fileResult = readWorkspaceFileForDownload(session, relPath);
+    if (!fileResult.ok) {
+      res.status(fileResult.status).json({ error: fileResult.error });
+      return;
+    }
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${fileResult.fileName}"`
+    );
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(fileResult.content);
+  }
+);
+
+// Strict Admin-Only Cyber Labs Session Management & Infrastructure Health
+app.get(
+  '/api/admin/cyberlabs/sessions',
+  requireAdminAuth,
+  (_req: AuthenticatedRequest, res: Response) => {
+    res.json({ sessions: listAllSessionsAdmin() });
+  }
+);
+
+app.delete(
+  '/api/admin/cyberlabs/sessions/:sessionId',
+  requireAdminAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const sessionId = String(req.params.sessionId);
+    const ok = terminateLabSession(
+      sessionId,
+      req.user?.uid || '',
+      req.user?.email || 'admin',
+      'admin_terminated'
+    );
+    if (!ok) {
+      res.status(404).json({ error: 'Session not found.' });
+      return;
+    }
+    res.json({ terminated: true, sessionId });
+  }
+);
+
+app.get(
+  '/api/admin/cyberlabs/health',
+  requireAdminAuth,
+  async (_req: AuthenticatedRequest, res: Response) => {
+    const status = await getBackendStatus();
+    res.json({
+      status,
+      activeSessions: listAllSessionsAdmin(),
+      auditEvents: getAuditEvents().slice(0, 40),
+    });
+  }
+);
+
+// ============================================================================
+// DRAQENOR AI INTELLIGENCE MENTOR (Server-Side Gemini Interactions API)
+// ============================================================================
+
+const mentorChatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'AI Mentor rate limit reached. Wait a moment before sending another question.' },
+});
+
+const mentorChatSchema = z.object({
+  mode: z.enum([
+    'beginner_tutor',
+    'technical_mentor',
+    'lab_assistant',
+    'interview_coach',
+    'research_assistant',
+    'soc_analyst',
+  ]),
+  message: z.string().min(2).max(2000),
+  contextLabel: z.string().max(140).optional(),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        text: z.string().max(2000),
+      })
+    )
+    .max(10)
+    .optional(),
+});
+
+app.get('/api/mentor/modes', (_req: Request, res: Response) => {
+  res.json({
+    configured: isAiMentorConfigured(),
+    modes: Object.entries(MENTOR_MODE_DEFINITIONS).map(([id, def]) => ({
+      id,
+      label: def.label,
+      description: def.description,
+    })),
+  });
+});
+
+app.post(
+  '/api/mentor/chat',
+  requireFirebaseAuth,
+  mentorChatLimiter,
+  async (req: AuthenticatedRequest, res: Response) => {
+    const parsed = mentorChatSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please provide a valid mentor question and mode.' });
+      return;
+    }
+    const result = await runAiMentorTurn({
+      mode: parsed.data.mode as MentorMode,
+      message: parsed.data.message,
+      contextLabel: parsed.data.contextLabel,
+      history: parsed.data.history,
+    });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({
+      reply: result.reply,
+      mode: result.mode,
+      model: result.model,
+    });
+  }
+);
+
+// ============================================================================
+// SOC COMMAND CENTRE & ATTACK REPLAY STUDIO
+// ============================================================================
+
+const socVerdictSchema = z.object({
+  questionId: z.string().min(1).max(64),
+  answer: z.string().min(1).max(200),
+});
+
+app.get('/api/soc/incidents', (_req: Request, res: Response) => {
+  res.json({ incidents: getPublicSocIncidents() });
+});
+
+app.post(
+  '/api/soc/incidents/:incidentId/verify',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = socVerdictSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Provide a valid question ID and answer.' });
+      return;
+    }
+    const result = verifySocQuestion(
+      String(req.params.incidentId),
+      parsed.data.questionId,
+      parsed.data.answer
+    );
+    if (!result.found) {
+      res.status(404).json({ error: 'Incident or question not found.' });
+      return;
+    }
+    res.json(result);
+  }
+);
+
+// ============================================================================
+// THREAT INTELLIGENCE OBSERVATORY (Official Pinned CISA KEV Feed Proxy)
+// ============================================================================
+
+app.get('/api/threat-intel/cisa-kev', async (_req: Request, res: Response) => {
+  const payload = await fetchCisaKevFeed();
+  res.json(payload);
+});
+
+// ============================================================================
+// DRAQENOR COMMUNITY & RESEARCH Q&A
+// ============================================================================
+
+const communityPostSchema = z.object({
+  category: z.enum(['Linux', 'Networking', 'SOC', 'Web Security', 'Career', 'Research']),
+  title: z.string().min(4).max(140),
+  body: z.string().min(8).max(2000),
+});
+
+const communityReplySchema = z.object({
+  body: z.string().min(2).max(1000),
+});
+
+app.get('/api/community/posts', (_req: Request, res: Response) => {
+  res.json({ posts: listCommunityPosts() });
+});
+
+app.post(
+  '/api/community/posts',
+  requireFirebaseAuth,
+  labCreateLimiter,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = communityPostSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please complete title (4+ chars) and details (8+ chars).' });
+      return;
+    }
+    const displayName =
+      (typeof req.user?.name === 'string' && req.user.name) ||
+      (typeof req.user?.email === 'string' && req.user.email.split('@')[0]) ||
+      'DRAQENOR Student';
+    const post = createCommunityPost(
+      req.user?.uid || '',
+      displayName,
+      parsed.data.category,
+      parsed.data.title,
+      parsed.data.body
+    );
+    res.status(201).json({ post });
+  }
+);
+
+app.post(
+  '/api/community/posts/:postId/reply',
+  requireFirebaseAuth,
+  labCreateLimiter,
+  (req: AuthenticatedRequest, res: Response) => {
+    const parsed = communityReplySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Reply must be at least 2 characters.' });
+      return;
+    }
+    const displayName =
+      (typeof req.user?.name === 'string' && req.user.name) ||
+      (typeof req.user?.email === 'string' && req.user.email.split('@')[0]) ||
+      'DRAQENOR Student';
+    const reply = replyToCommunityPost(
+      String(req.params.postId),
+      req.user?.uid || '',
+      displayName,
+      parsed.data.body
+    );
+    if (!reply) {
+      res.status(404).json({ error: 'Discussion not found.' });
+      return;
+    }
+    res.status(201).json({ reply });
+  }
+);
+
+app.delete(
+  '/api/community/posts/:postId',
+  requireFirebaseAuth,
+  (req: AuthenticatedRequest, res: Response) => {
+    const outcome = deleteCommunityPost(
+      String(req.params.postId),
+      req.user?.uid || '',
+      isAuthorizedAdminToken(req.user)
+    );
+    if (!outcome.ok) {
+      res.status(outcome.status).json({ error: outcome.error });
+      return;
+    }
+    res.json({ deleted: true });
+  }
+);
+
 // API 404 fallback
 app.use('/api', (_req: Request, res: Response) => {
   res.status(404).json({ error: 'API endpoint not found.' });
@@ -424,11 +949,170 @@ async function startServer() {
     res.status(500).json({ error: 'Internal server error.' });
   });
 
-  const server = app.listen(port, '0.0.0.0', () => {
+  const server = http.createServer(app);
+
+  // Authenticated WebSocket PTY gateway on /ws/cyberlabs (first-frame Firebase token auth)
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+
+  server.on('upgrade', (request, socket, head) => {
+    try {
+      const reqUrl = new URL(request.url || '/', 'http://localhost');
+      if (reqUrl.pathname !== '/ws/cyberlabs') {
+        return; // Allow other upgrade handlers (if any) untouched
+      }
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    } catch {
+      socket.destroy();
+    }
+  });
+
+  wss.on('connection', (ws: WebSocket) => {
+    let authenticated = false;
+    let activeShell: ActiveShellProcess | null = null;
+    let boundSessionId = '';
+    let boundTabId = 'tab-1';
+
+    const authTimeout = setTimeout(() => {
+      if (!authenticated) {
+        try {
+          ws.send(JSON.stringify({ type: 'error', message: 'Authentication timeout.' }));
+          ws.close(4001, 'Auth timeout');
+        } catch {
+          // ignore
+        }
+      }
+    }, 6000);
+
+    const safeSend = (obj: Record<string, unknown>) => {
+      if (ws.readyState === ws.OPEN) {
+        ws.send(JSON.stringify(obj));
+      }
+    };
+
+    ws.on('message', async (rawData) => {
+      let msg: {
+        type?: string;
+        token?: string;
+        sessionId?: string;
+        tabId?: string;
+        cols?: number;
+        rows?: number;
+        data?: string;
+      };
+      try {
+        msg = JSON.parse(rawData.toString('utf8'));
+      } catch {
+        return;
+      }
+
+      if (!authenticated) {
+        if (msg.type !== 'auth' || !msg.token || !msg.sessionId) {
+          safeSend({ type: 'error', message: 'Authentication frame required.' });
+          ws.close(4001, 'Auth required');
+          return;
+        }
+        if (!firebaseAdminApp) {
+          safeSend({ type: 'error', message: 'Auth service unavailable.' });
+          ws.close(4002, 'Auth unavailable');
+          return;
+        }
+        try {
+          const decoded = await getAuth(firebaseAdminApp).verifyIdToken(msg.token);
+          const session = getSession(msg.sessionId);
+          if (!session) {
+            safeSend({ type: 'error', message: 'Lab session not found or expired.' });
+            ws.close(4004, 'Session not found');
+            return;
+          }
+          if (session.ownerUid !== decoded.uid && !isAuthorizedAdminToken(decoded)) {
+            safeSend({ type: 'error', message: 'Forbidden: session access denied.' });
+            ws.close(4003, 'Forbidden');
+            return;
+          }
+
+          clearTimeout(authTimeout);
+          authenticated = true;
+          boundSessionId = session.sessionId;
+          boundTabId = (msg.tabId || 'tab-1').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'tab-1';
+
+          const cols = Math.max(20, Math.min(400, Number(msg.cols) || 100));
+          const rows = Math.max(10, Math.min(200, Number(msg.rows) || 28));
+
+          activeShell = spawnShellForSession(
+            session,
+            boundTabId,
+            cols,
+            rows,
+            (base64Chunk) => {
+              safeSend({ type: 'output', data: base64Chunk });
+            },
+            (exitCode) => {
+              safeSend({ type: 'exit', code: exitCode });
+            }
+          );
+
+          safeSend({
+            type: 'ready',
+            sessionId: session.sessionId,
+            tabId: boundTabId,
+            mode: session.mode,
+            modeLabel:
+              session.mode === 'docker_runner'
+                ? 'Docker Container Runner (Ubuntu LTS)'
+                : 'Local Isolated Sandbox (Real Linux)',
+            labId: session.labId,
+          });
+        } catch {
+          safeSend({ type: 'error', message: 'Invalid or expired authentication token.' });
+          ws.close(4001, 'Invalid token');
+        }
+        return;
+      }
+
+      const session = getSession(boundSessionId);
+      if (!session || !activeShell) {
+        safeSend({ type: 'error', message: 'Session ended or expired.' });
+        ws.close(4004, 'Session expired');
+        return;
+      }
+
+      touchSession(session);
+
+      if (msg.type === 'input' && typeof msg.data === 'string') {
+        writeShellInput(activeShell, msg.data.slice(0, 4096));
+      } else if (msg.type === 'resize') {
+        resizeShell(activeShell, Number(msg.cols) || 100, Number(msg.rows) || 28);
+      } else if (msg.type === 'ping') {
+        safeSend({ type: 'pong', expiresAt: new Date(session.expiresAt).toISOString() });
+      }
+    });
+
+    ws.on('close', () => {
+      clearTimeout(authTimeout);
+      if (activeShell && !activeShell.closed) {
+        activeShell.closed = true;
+        try {
+          activeShell.proc.kill('SIGTERM');
+        } catch {
+          // ignore
+        }
+      }
+      const session = boundSessionId ? getSession(boundSessionId) : undefined;
+      if (session) {
+        session.shells.delete(boundTabId);
+      }
+    });
+  });
+
+  server.listen(port, '0.0.0.0', () => {
     console.log(`OBSIDIAN server listening on http://0.0.0.0:${port} (${isProduction ? 'production' : 'development'})`);
   });
 
   const shutdown = () => {
+    shutdownAllLabSessions();
+    wss.close();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
   };

@@ -1,0 +1,17 @@
+services:
+  cyberlab-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    container_name: draqenor-cyberlab-runner
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      PORT: "8090"
+      CYBERLAB_RUNNER_TOKEN: "${CYBERLAB_RUNNER_TOKEN:?Set a strong random bearer token}"
+      CYBERLAB_STUDENT_IMAGE: "draqenor/cyberlab-ubuntu:24.04"
+      MAX_LAB_CONTAINERS: "20"
+      LAB_SESSION_TTL_MINUTES: "30"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

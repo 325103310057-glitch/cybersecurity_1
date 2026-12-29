@@ -93,63 +93,75 @@ export function AdminOverviewPage() {
     <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <p className="text-xs tracking-[0.2em] text-[#C7A875]">Control Center</p>
-          <h1 className="font-display text-4xl text-[#F2EBDD]">Platform Overview</h1>
-          <p className="text-sm text-[#B8B0A3]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
+            Intelligence Command Centre
+          </p>
+          <h1 className="font-display text-4xl font-medium tracking-tight text-[#F2F6F9]">
+            Platform Overview
+          </h1>
+          <p className="text-sm text-[#A9B8C5]">
             Real-time totals aggregated directly from Cloud Firestore.
           </p>
         </div>
         {serverStatus?.verified && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#C7A875]/45 bg-[#141312] text-xs text-[#C7A875]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 border hairline-glacial bg-[#121B25] font-mono text-[11px] text-[#8BC7D8]">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>Two-Account Authorization Active ({serverStatus.allowlistCount} verified admins)</span>
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-l hairline-border">
-        <div className="p-6 border-r border-b hairline-border bg-[#141312]">
-          <p className="text-xs text-[#B8B0A3]">Registered Users</p>
-          <p className="font-display text-3xl text-[#C7A875] tabular-nums mt-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-l hairline-dark">
+        <div className="p-6 border-r border-b hairline-dark bg-[#121B25]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A9B8C5]">
+            Registered Users
+          </p>
+          <p className="font-display text-3xl font-medium text-[#8BC7D8] tabular-nums mt-2">
             {data.users.length}
           </p>
         </div>
-        <div className="p-6 border-r border-b hairline-border bg-[#141312]">
-          <p className="text-xs text-[#B8B0A3]">Active Enrollments</p>
-          <p className="font-display text-3xl text-[#F2EBDD] tabular-nums mt-2">
+        <div className="p-6 border-r border-b hairline-dark bg-[#121B25]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A9B8C5]">
+            Active Enrollments
+          </p>
+          <p className="font-display text-3xl font-medium text-[#F2F6F9] tabular-nums mt-2">
             {data.enrollmentsCount}
           </p>
         </div>
-        <div className="p-6 border-r border-b hairline-border bg-[#141312]">
-          <p className="text-xs text-[#B8B0A3]">Graded Exams</p>
-          <p className="font-display text-3xl text-[#F2EBDD] tabular-nums mt-2">
+        <div className="p-6 border-r border-b hairline-dark bg-[#121B25]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A9B8C5]">
+            Graded Exams
+          </p>
+          <p className="font-display text-3xl font-medium text-[#F2F6F9] tabular-nums mt-2">
             {data.examResultsCount}
           </p>
         </div>
-        <div className="p-6 border-r border-b hairline-border bg-[#141312]">
-          <p className="text-xs text-[#B8B0A3]">Issued Certificates</p>
-          <p className="font-display text-3xl text-[#C7A875] tabular-nums mt-2">
+        <div className="p-6 border-r border-b hairline-dark bg-[#121B25]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A9B8C5]">
+            Issued Certificates
+          </p>
+          <p className="font-display text-3xl font-medium text-[#8BC7D8] tabular-nums mt-2">
             {data.certificatesCount}
           </p>
         </div>
       </div>
 
-      <div className="border hairline-border bg-[#141312] p-6 space-y-4">
-        <h2 className="font-display text-2xl text-[#F2EBDD]">Platform Activity</h2>
+      <div className="border hairline-dark bg-[#121B25] p-6 space-y-4">
+        <h2 className="font-display text-2xl font-medium text-[#F2F6F9]">Platform Activity</h2>
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
-              <XAxis dataKey="name" stroke="#B8B0A3" fontSize={12} tickLine={false} />
-              <YAxis stroke="#B8B0A3" fontSize={12} tickLine={false} allowDecimals={false} />
+              <XAxis dataKey="name" stroke="#A9B8C5" fontSize={12} tickLine={false} />
+              <YAxis stroke="#A9B8C5" fontSize={12} tickLine={false} allowDecimals={false} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#191817',
-                  borderColor: 'rgba(199,168,117,0.35)',
-                  color: '#F2EBDD',
+                  backgroundColor: '#121B25',
+                  borderColor: '#2A3946',
+                  color: '#F2F6F9',
                   fontSize: 12,
                 }}
               />
-              <Bar dataKey="count" fill="#C7A875" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="count" fill="#8BC7D8" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -202,8 +214,11 @@ export function AdminUsersPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-display text-4xl text-[#F2EBDD]">User Management</h1>
-          <p className="text-xs text-[#B8B0A3]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
+            Access Control
+          </p>
+          <h1 className="font-display text-4xl font-medium text-[#F2F6F9]">User Management</h1>
+          <p className="text-xs text-[#A9B8C5]">
             Roles are strictly governed by the verified two-account server policy and cannot be escalated manually.
           </p>
         </div>
@@ -212,7 +227,7 @@ export function AdminUsersPage() {
             type="button"
             disabled={reconciling || users.length === 0}
             onClick={() => void handleReconcile()}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-[#C7A875] text-[#C7A875] text-xs hover:bg-[#C7A875]/10 cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 border hairline-glacial text-[#8BC7D8] font-mono text-xs hover:bg-[#8BC7D8]/10 cursor-pointer disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} />
             <span>Reconcile Roles</span>
@@ -222,44 +237,44 @@ export function AdminUsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search users..."
-            className="px-4 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
+            className="px-4 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8] transition-colors"
           />
         </div>
       </div>
       {msg && (
-        <p className="text-xs text-[#C7A875]" role="status">
+        <p className="font-mono text-xs text-[#8BC7D8]" role="status">
           {msg}
         </p>
       )}
-      <div className="overflow-x-auto border hairline-border bg-[#141312]">
+      <div className="overflow-x-auto border hairline-dark bg-[#121B25]">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b hairline-border text-left text-xs text-[#B8B0A3]">
+            <tr className="border-b hairline-dark text-left font-mono text-[10px] uppercase tracking-[0.14em] text-[#A9B8C5] bg-[#18212B]/60">
               <th className="py-3 px-5 font-medium">User</th>
               <th className="py-3 px-5 font-medium">Email</th>
               <th className="py-3 px-5 font-medium">Role</th>
               <th className="py-3 px-5 font-medium text-right">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F2EBDD]/10">
+          <tbody className="divide-y divide-[#2A3946]">
             {filtered.map((u) => {
               const isPrivileged = u.role === 'super_admin' || u.role === 'admin' || u.role === 'instructor';
               return (
-                <tr key={u.uid}>
-                  <td className="py-3.5 px-5 text-[#F2EBDD]">{u.displayName}</td>
-                  <td className="py-3.5 px-5 text-xs text-[#B8B0A3]">{u.email}</td>
+                <tr key={u.uid} className="hover:bg-[#18212B]/40 transition-colors">
+                  <td className="py-3.5 px-5 text-[#F2F6F9]">{u.displayName}</td>
+                  <td className="py-3.5 px-5 text-xs font-mono text-[#A9B8C5]">{u.email}</td>
                   <td className="py-3.5 px-5">
                     {u.role === 'super_admin' ? (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-[#C7A875]/60 text-[#C7A875]">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase border hairline-glacial text-[#8BC7D8]">
                         <Shield className="w-3 h-3" />
                         Administrator
                       </span>
                     ) : isPrivileged ? (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-amber-500/50 text-amber-300">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase border border-[#D6A75D]/50 text-[#D6A75D]">
                         Legacy ({u.role}) — Reconcile
                       </span>
                     ) : (
-                      <span className="text-xs text-[#B8B0A3]">Student</span>
+                      <span className="text-xs text-[#A9B8C5]">Student</span>
                     )}
                   </td>
                   <td className="py-3.5 px-5 text-right">
@@ -275,7 +290,7 @@ export function AdminUsersPage() {
                         );
                         reload();
                       }}
-                      className="text-xs text-[#B8B0A3] hover:text-[#C7A875] cursor-pointer"
+                      className="font-mono text-xs text-[#A9B8C5] hover:text-[#8BC7D8] cursor-pointer transition-colors"
                     >
                       {u.suspended ? 'Reactivate' : 'Suspend'}
                     </button>
@@ -441,25 +456,28 @@ export function AdminYouTubePage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl text-[#F2EBDD]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8] mb-1">
+            Media Curation
+          </p>
+          <h1 className="font-display text-4xl font-medium text-[#F2F6F9]">
             Video &amp; Channel Management
           </h1>
-          <p className="text-xs text-[#B8B0A3] mt-1">
+          <p className="text-xs text-[#A9B8C5] mt-1">
             Verify live YouTube embeds via oEmbed, assign videos to lessons, and curate official channels.
           </p>
         </div>
 
-        <div className="flex items-center border hairline-border bg-[#141312] p-1">
+        <div className="flex items-center border hairline-dark bg-[#121B25] p-1">
           <button
             type="button"
             onClick={() => {
               setAdminTab('videos');
               setMsg('');
             }}
-            className={`px-4 py-2 text-xs inline-flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2 font-mono text-xs inline-flex items-center gap-2 cursor-pointer transition-colors ${
               adminTab === 'videos'
-                ? 'bg-[#C7A875] text-[#101010] font-semibold'
-                : 'text-[#B8B0A3] hover:text-[#F2EBDD]'
+                ? 'bg-[#8BC7D8] text-[#080C12] font-semibold'
+                : 'text-[#A9B8C5] hover:text-[#F2F6F9]'
             }`}
           >
             <Tv className="w-3.5 h-3.5" />
@@ -471,10 +489,10 @@ export function AdminYouTubePage() {
               setAdminTab('channels');
               setMsg('');
             }}
-            className={`px-4 py-2 text-xs inline-flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2 font-mono text-xs inline-flex items-center gap-2 cursor-pointer transition-colors ${
               adminTab === 'channels'
-                ? 'bg-[#C7A875] text-[#101010] font-semibold'
-                : 'text-[#B8B0A3] hover:text-[#F2EBDD]'
+                ? 'bg-[#8BC7D8] text-[#080C12] font-semibold'
+                : 'text-[#A9B8C5] hover:text-[#F2F6F9]'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -483,15 +501,19 @@ export function AdminYouTubePage() {
         </div>
       </div>
 
-      {msg && <p className="text-xs text-[#C7A875]" role="status">{msg}</p>}
+      {msg && (
+        <p className="font-mono text-xs text-[#8BC7D8]" role="status">
+          {msg}
+        </p>
+      )}
 
       {adminTab === 'videos' ? (
         <div className="space-y-8">
           <form
             onSubmit={(e) => void handleAddVideo(e)}
-            className="border hairline-border bg-[#141312] p-6 space-y-4"
+            className="border hairline-dark bg-[#121B25] p-6 space-y-4"
           >
-            <h2 className="text-sm font-medium text-[#F2EBDD]">
+            <h2 className="text-sm font-medium text-[#F2F6F9]">
               Add Verified Embedded Video
             </h2>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -503,18 +525,18 @@ export function AdminYouTubePage() {
                   setVideoUrlInput(e.target.value);
                   setVideoVerified(false);
                 }}
-                className="flex-1 px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
+                className="flex-1 px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8] transition-colors"
               />
               <button
                 type="button"
                 disabled={verifying}
                 onClick={() => void handleVerifyVideo()}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 border border-[#C7A875] text-[#C7A875] text-xs hover:bg-[#C7A875]/10 cursor-pointer shrink-0 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 border hairline-glacial text-[#8BC7D8] font-mono text-xs hover:bg-[#8BC7D8]/10 cursor-pointer shrink-0 disabled:opacity-50 transition-colors"
               >
                 {verifying ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 ) : videoVerified ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#6B9E78]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#64B99A]" />
                 ) : (
                   <RefreshCw className="w-3.5 h-3.5" />
                 )}
@@ -528,19 +550,19 @@ export function AdminYouTubePage() {
                 placeholder="Exact Video Title"
                 value={videoTitle}
                 onChange={(e) => setVideoTitle(e.target.value)}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8] transition-colors"
               />
               <input
                 required
                 placeholder="Channel / Educator Name"
                 value={videoChannelName}
                 onChange={(e) => setVideoChannelName(e.target.value)}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8] transition-colors"
               />
               <select
                 value={videoCategory}
                 onChange={(e) => setVideoCategory(e.target.value as VideoCategory)}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9]"
               >
                 {VIDEO_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -553,7 +575,7 @@ export function AdminYouTubePage() {
                 onChange={(e) =>
                   setVideoLevel(e.target.value as YouTubeVideoItem['level'])
                 }
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9]"
               >
                 <option>Beginner</option>
                 <option>Intermediate</option>
@@ -565,7 +587,7 @@ export function AdminYouTubePage() {
                   setVideoCourseId(e.target.value);
                   setVideoLessonId('');
                 }}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9]"
               >
                 <option value="">Assign to Course (Optional)</option>
                 {COURSES.map((c) => (
@@ -578,7 +600,7 @@ export function AdminYouTubePage() {
                 value={videoLessonId}
                 disabled={!selectedCourseObj}
                 onChange={(e) => setVideoLessonId(e.target.value)}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] disabled:opacity-50"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] disabled:opacity-50"
               >
                 <option value="">Assign to Lesson (Optional)</option>
                 {availableLessons.map((l) => (
@@ -594,15 +616,15 @@ export function AdminYouTubePage() {
               placeholder="Concise educational description"
               value={videoDescription}
               onChange={(e) => setVideoDescription(e.target.value)}
-              className="w-full p-3 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none focus:border-[#C7A875]"
+              className="w-full p-3 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8] transition-colors"
             />
 
-            <label className="inline-flex items-center gap-2 text-xs text-[#B8B0A3] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[#A9B8C5] cursor-pointer">
               <input
                 type="checkbox"
                 checked={videoEmbedAllowed}
                 onChange={(e) => setVideoEmbedAllowed(e.target.checked)}
-                className="accent-[#C7A875]"
+                className="accent-[#8BC7D8]"
               />
               <span>Embedding permitted by publisher</span>
             </label>
@@ -610,28 +632,28 @@ export function AdminYouTubePage() {
             <div>
               <button
                 type="submit"
-                className="px-5 py-2 bg-[#C7A875] text-[#101010] text-xs font-semibold cursor-pointer"
+                className="px-5 py-2 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold hover:bg-[#A6D7E5] transition-colors cursor-pointer"
               >
                 Save Video
               </button>
             </div>
           </form>
 
-          <div className="divide-y divide-[#F2EBDD]/10 border hairline-border bg-[#141312]">
+          <div className="divide-y divide-[#2A3946] border hairline-dark bg-[#121B25]">
             {videos.map((v) => (
-              <div key={v.id} className="p-4 flex items-center justify-between gap-4">
+              <div key={v.id} className="p-4 flex items-center justify-between gap-4 hover:bg-[#18212B]/40 transition-colors">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <img
                     src={getYouTubeThumbnailUrl(v.youtubeId)}
                     alt={v.title}
-                    className="w-20 aspect-video object-cover bg-[#101010] border border-[#292725] shrink-0"
+                    className="w-20 aspect-video object-cover bg-[#080C12] border border-[#2A3946] shrink-0"
                     loading="lazy"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm text-[#F2EBDD] truncate">{v.title}</p>
-                    <p className="text-xs text-[#B8B0A3] truncate">
+                    <p className="text-sm text-[#F2F6F9] truncate">{v.title}</p>
+                    <p className="text-xs text-[#A9B8C5] truncate">
                       {v.channelName} · {v.category} · {v.level} ·{' '}
-                      <span className="font-mono text-[#C7A875]">{v.youtubeId}</span>
+                      <span className="font-mono text-[#8BC7D8]">{v.youtubeId}</span>
                     </p>
                   </div>
                 </div>
@@ -642,7 +664,7 @@ export function AdminYouTubePage() {
                     await deleteYouTubeVideo(v.id, user.uid, user.email || '');
                     reload();
                   }}
-                  className="p-1.5 text-[#B8B0A3] hover:text-red-300 cursor-pointer shrink-0"
+                  className="p-1.5 text-[#A9B8C5] hover:text-[#D97979] cursor-pointer shrink-0 transition-colors"
                   aria-label={`Remove ${v.title}`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -655,29 +677,29 @@ export function AdminYouTubePage() {
         <div className="space-y-8">
           <form
             onSubmit={(e) => void handleAddChannel(e)}
-            className="border hairline-border bg-[#141312] p-6 space-y-4"
+            className="border hairline-dark bg-[#121B25] p-6 space-y-4"
           >
-            <h2 className="text-sm font-medium text-[#F2EBDD]">Add Verified Channel</h2>
+            <h2 className="text-sm font-medium text-[#F2F6F9]">Add Verified Channel</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input
                 required
                 placeholder="Channel Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8]"
               />
               <input
                 placeholder="@handle"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8]"
               />
               <select
                 value={category}
                 onChange={(e) =>
                   setCategory(e.target.value as YouTubeChannelItem['category'])
                 }
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9]"
               >
                 {YOUTUBE_CATEGORIES.map((c) => (
                   <option key={c}>{c}</option>
@@ -686,7 +708,7 @@ export function AdminYouTubePage() {
               <select
                 value={level}
                 onChange={(e) => setLevel(e.target.value as YouTubeChannelItem['level'])}
-                className="px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD]"
+                className="px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9]"
               >
                 <option>Beginner</option>
                 <option>Intermediate</option>
@@ -700,31 +722,31 @@ export function AdminYouTubePage() {
               placeholder="https://www.youtube.com/@channel"
               value={officialUrl}
               onChange={(e) => setOfficialUrl(e.target.value)}
-              className="w-full px-3.5 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none"
+              className="w-full px-3.5 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] outline-none focus:border-[#8BC7D8]"
             />
             <textarea
               rows={2}
               placeholder="Channel description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 bg-[#191817] border hairline-border text-xs text-[#F2EBDD] outline-none"
+              className="w-full p-3 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8]"
             />
             <div>
               <button
                 type="submit"
-                className="px-5 py-2 bg-[#C7A875] text-[#101010] text-xs font-semibold cursor-pointer"
+                className="px-5 py-2 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold hover:bg-[#A6D7E5] transition-colors cursor-pointer"
               >
                 Save Channel
               </button>
             </div>
           </form>
 
-          <div className="divide-y divide-[#F2EBDD]/10 border hairline-border bg-[#141312]">
+          <div className="divide-y divide-[#2A3946] border hairline-dark bg-[#121B25]">
             {channels.map((ch) => (
-              <div key={ch.id} className="p-4 flex items-center justify-between gap-4">
+              <div key={ch.id} className="p-4 flex items-center justify-between gap-4 hover:bg-[#18212B]/40 transition-colors">
                 <div className="min-w-0">
-                  <p className="text-sm text-[#F2EBDD] truncate">{ch.name}</p>
-                  <p className="text-xs text-[#B8B0A3] truncate">
+                  <p className="text-sm text-[#F2F6F9] truncate">{ch.name}</p>
+                  <p className="text-xs text-[#A9B8C5] truncate">
                     {ch.category} · {ch.level} · {ch.officialUrl}
                   </p>
                 </div>
@@ -735,7 +757,7 @@ export function AdminYouTubePage() {
                     await deleteYouTubeChannel(ch.id, user.uid, user.email || '');
                     reload();
                   }}
-                  className="p-1.5 text-[#B8B0A3] hover:text-red-300 cursor-pointer"
+                  className="p-1.5 text-[#A9B8C5] hover:text-[#D97979] cursor-pointer transition-colors"
                   aria-label={`Remove ${ch.name}`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -774,17 +796,22 @@ export function AdminAnnouncementsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-4xl text-[#F2EBDD]">Announcements</h1>
+      <div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8] mb-1">
+          Broadcasts
+        </p>
+        <h1 className="font-display text-4xl font-medium text-[#F2F6F9]">Announcements</h1>
+      </div>
       <form
         onSubmit={(e) => void handlePublish(e)}
-        className="border hairline-border bg-[#141312] p-6 space-y-4"
+        className="border hairline-dark bg-[#121B25] p-6 space-y-4"
       >
         <input
           required
           placeholder="Announcement title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full px-4 py-2.5 bg-[#191817] border hairline-border text-sm text-[#F2EBDD] outline-none"
+          className="w-full px-4 py-2.5 bg-[#080C12] border hairline-dark text-sm text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8]"
         />
         <textarea
           required
@@ -792,7 +819,7 @@ export function AdminAnnouncementsPage() {
           placeholder="Announcement message"
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className="w-full p-4 bg-[#191817] border hairline-border text-sm text-[#F2EBDD] outline-none"
+          className="w-full p-4 bg-[#080C12] border hairline-dark text-sm text-[#F2F6F9] placeholder-[#A9B8C5]/50 outline-none focus:border-[#8BC7D8]"
         />
         <div className="flex items-center gap-4">
           <select
@@ -800,7 +827,7 @@ export function AdminAnnouncementsPage() {
             onChange={(e) =>
               setAudience(e.target.value as 'all' | 'students' | 'instructors')
             }
-            className="px-3 py-2 bg-[#191817] border hairline-border text-xs text-[#F2EBDD]"
+            className="px-3 py-2 bg-[#080C12] border hairline-dark text-xs text-[#F2F6F9]"
           >
             <option value="all">All Users</option>
             <option value="students">Students</option>
@@ -808,7 +835,7 @@ export function AdminAnnouncementsPage() {
           </select>
           <button
             type="submit"
-            className="px-5 py-2 bg-[#C7A875] text-[#101010] text-xs font-semibold cursor-pointer"
+            className="px-5 py-2 bg-[#8BC7D8] text-[#080C12] text-xs font-semibold hover:bg-[#A6D7E5] transition-colors cursor-pointer"
           >
             Publish
           </button>
@@ -817,10 +844,12 @@ export function AdminAnnouncementsPage() {
 
       <div className="space-y-4">
         {list.map((ann) => (
-          <div key={ann.id} className="border hairline-border bg-[#141312] p-5 space-y-1.5">
-            <p className="text-xs text-[#C7A875] capitalize">Audience: {ann.audience}</p>
-            <h2 className="text-base text-[#F2EBDD]">{ann.title}</h2>
-            <p className="text-xs text-[#B8B0A3]">{ann.body}</p>
+          <div key={ann.id} className="border hairline-dark bg-[#121B25] p-5 space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8BC7D8]">
+              Audience: {ann.audience}
+            </p>
+            <h2 className="text-base font-medium text-[#F2F6F9]">{ann.title}</h2>
+            <p className="text-xs text-[#A9B8C5]">{ann.body}</p>
           </div>
         ))}
       </div>
@@ -841,29 +870,34 @@ export function AdminAuditPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-4xl text-[#F2EBDD]">Audit Logs</h1>
+      <div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8] mb-1">
+          Compliance
+        </p>
+        <h1 className="font-display text-4xl font-medium text-[#F2F6F9]">Audit Logs</h1>
+      </div>
       {logs.length === 0 ? (
-        <div className="p-8 border hairline-border bg-[#141312] text-sm text-[#B8B0A3]">
+        <div className="p-8 border hairline-dark bg-[#121B25] text-sm text-[#A9B8C5]">
           No administrative audit entries recorded yet.
         </div>
       ) : (
-        <div className="overflow-x-auto border hairline-border bg-[#141312]">
+        <div className="overflow-x-auto border hairline-dark bg-[#121B25]">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b hairline-border text-left text-[#B8B0A3]">
+              <tr className="border-b hairline-dark text-left font-mono text-[10px] uppercase tracking-[0.14em] text-[#A9B8C5] bg-[#18212B]/60">
                 <th className="py-3 px-4 font-medium">Actor</th>
                 <th className="py-3 px-4 font-medium">Action</th>
                 <th className="py-3 px-4 font-medium">Target</th>
                 <th className="py-3 px-4 font-medium">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F2EBDD]/10">
+            <tbody className="divide-y divide-[#2A3946]">
               {logs.map((l) => (
-                <tr key={l.id}>
-                  <td className="py-3 px-4 text-[#F2EBDD]">{l.actorEmail}</td>
-                  <td className="py-3 px-4 font-mono text-[#C7A875]">{l.action}</td>
-                  <td className="py-3 px-4 font-mono text-[#B8B0A3]">{l.target}</td>
-                  <td className="py-3 px-4 text-[#B8B0A3]">{l.details}</td>
+                <tr key={l.id} className="hover:bg-[#18212B]/40 transition-colors">
+                  <td className="py-3 px-4 text-[#F2F6F9]">{l.actorEmail}</td>
+                  <td className="py-3 px-4 font-mono text-[#8BC7D8]">{l.action}</td>
+                  <td className="py-3 px-4 font-mono text-[#A9B8C5]">{l.target}</td>
+                  <td className="py-3 px-4 text-[#A9B8C5]">{l.details}</td>
                 </tr>
               ))}
             </tbody>
@@ -909,37 +943,39 @@ export function AdminSettingsPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-xs tracking-[0.2em] text-[#C7A875]">Access Governance</p>
-        <h1 className="font-display text-4xl text-[#F2EBDD]">Security Settings</h1>
-        <p className="text-sm text-[#B8B0A3]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#8BC7D8]">
+          Access Governance
+        </p>
+        <h1 className="font-display text-4xl font-medium text-[#F2F6F9]">Security Settings</h1>
+        <p className="text-sm text-[#A9B8C5]">
           Live authorization posture retrieved from the authenticated backend policy service.
         </p>
       </div>
 
       {error && (
-        <div className="p-4 border border-red-400/40 bg-[#141312] text-xs text-red-300">
+        <div className="p-4 border border-[#D97979]/40 bg-[#121B25] font-mono text-xs text-[#D97979]">
           {error}
         </div>
       )}
 
       {settings && (
         <div className="space-y-6">
-          <div className="border hairline-border bg-[#141312] p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-[#C7A875]">
+          <div className="border hairline-dark bg-[#121B25] p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-[#8BC7D8]">
               <Lock className="w-4 h-4" />
               <h2 className="text-sm font-medium">Authorized Administrator Accounts</h2>
             </div>
-            <p className="text-xs text-[#B8B0A3]">
+            <p className="text-xs text-[#A9B8C5]">
               Only these verified Google accounts are permitted to access administrative routes, APIs, and privileged Firestore operations. Matching is case-insensitive and enforced server-side.
             </p>
-            <ul className="divide-y divide-[#F2EBDD]/10 border hairline-border">
+            <ul className="divide-y divide-[#2A3946] border hairline-dark">
               {settings.authorizedAdmins.map((email) => (
                 <li
                   key={email}
                   className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
                 >
-                  <span className="font-mono text-[#F2EBDD]">{email}</span>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] tracking-wider uppercase border border-[#C7A875]/60 text-[#C7A875]">
+                  <span className="font-mono text-[#F2F6F9]">{email}</span>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase border hairline-glacial text-[#8BC7D8]">
                     <Shield className="w-3 h-3" />
                     Authorized Admin
                   </span>
@@ -948,29 +984,35 @@ export function AdminSettingsPage() {
             </ul>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l hairline-border">
-            <div className="p-5 border-r border-b hairline-border bg-[#141312] space-y-1">
-              <p className="text-xs text-[#B8B0A3]">Strict Two-Admin Mode</p>
-              <p className="text-sm font-medium text-[#C7A875]">
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-l hairline-dark">
+            <div className="p-5 border-r border-b hairline-dark bg-[#121B25] space-y-1">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A9B8C5]">
+                Strict Two-Admin Mode
+              </p>
+              <p className="text-sm font-medium text-[#64B99A]">
                 {settings.strictTwoAdminMode ? 'Enforced' : 'Inactive'}
               </p>
             </div>
-            <div className="p-5 border-r border-b hairline-border bg-[#141312] space-y-1">
-              <p className="text-xs text-[#B8B0A3]">Verified Email Required</p>
-              <p className="text-sm font-medium text-[#C7A875]">
+            <div className="p-5 border-r border-b hairline-dark bg-[#121B25] space-y-1">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A9B8C5]">
+                Verified Email Required
+              </p>
+              <p className="text-sm font-medium text-[#64B99A]">
                 {settings.requireVerifiedEmail ? 'Required' : 'Optional'}
               </p>
             </div>
-            <div className="p-5 border-r border-b hairline-border bg-[#141312] space-y-1">
-              <p className="text-xs text-[#B8B0A3]">Self-Promotion &amp; Legacy Grants</p>
-              <p className="text-sm font-medium text-[#C7A875]">
+            <div className="p-5 border-r border-b hairline-dark bg-[#121B25] space-y-1">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A9B8C5]">
+                Self-Promotion &amp; Legacy Grants
+              </p>
+              <p className="text-sm font-medium text-[#64B99A]">
                 {settings.selfPromotionBlocked ? 'Blocked' : 'Permitted'}
               </p>
             </div>
           </div>
 
-          <div className="border hairline-border bg-[#141312] p-5 text-xs text-[#B8B0A3] leading-relaxed">
-            <span className="text-[#F2EBDD] font-medium">Enforcement Architecture: </span>
+          <div className="border hairline-dark bg-[#121B25] p-5 text-xs text-[#A9B8C5] leading-relaxed">
+            <span className="text-[#F2F6F9] font-medium">Enforcement Architecture: </span>
             {settings.customClaimsNote}
           </div>
         </div>
